@@ -1,0 +1,201 @@
+{
+  "ad_reward": {
+    "cohort": {
+      "rows": 3947,
+      "positive": 50,
+      "negative": 3897,
+      "unique_players": 3947
+    },
+    "future_reward_events": 182,
+    "split": {
+      "boundary_us": 1536457460385000,
+      "train": {
+        "rows": 2795,
+        "positive": 44,
+        "negative": 2751,
+        "unique_players": 2795
+      },
+      "excluded_gap": {
+        "rows": 362,
+        "positive": 0,
+        "negative": 362,
+        "unique_players": 362
+      },
+      "test": {
+        "rows": 790,
+        "positive": 6,
+        "negative": 784,
+        "unique_players": 790
+      },
+      "overlapping_players": 0
+    }
+  },
+  "quickplay": {
+    "all_starts": 523430,
+    "all_players": 10166,
+    "match_status": {
+      "win": 129293,
+      "interrupted_or_restarted": 278921,
+      "loss": 91252,
+      "outside_one_hour": 18944,
+      "no_later_event": 4803,
+      "board_mismatch": 176,
+      "ambiguous_next_time": 13,
+      "ambiguous_start_time": 28
+    },
+    "matched": {
+      "rows": 220545,
+      "positive": 129293,
+      "negative": 91252,
+      "unique_players": 7581
+    },
+    "split": {
+      "boundary_us": 1536691738384094,
+      "train": {
+        "rows": 176375,
+        "positive": 102375,
+        "negative": 74000,
+        "unique_players": 6240
+      },
+      "excluded_gap": {
+        "rows": 61,
+        "positive": 40,
+        "negative": 21,
+        "unique_players": 20
+      },
+      "test": {
+        "rows": 44109,
+        "positive": 26878,
+        "negative": 17231,
+        "unique_players": 2940
+      },
+      "overlapping_players": 1599
+    },
+    "test_by_player_history": {
+      "seen_in_training": {
+        "rows": 36079,
+        "unique_players": 1599,
+        "wins": 22573,
+        "losses": 13506
+      },
+      "not_seen_in_training": {
+        "rows": 8030,
+        "unique_players": 1341,
+        "wins": 4305,
+        "losses": 3725
+      }
+    },
+    "proposed_validation_folds": [
+      {
+        "fold": 1,
+        "validation_start_us": 1530140227338049,
+        "validation_end_exclusive_us": 1531426742765137,
+        "train": {
+          "rows": 29335,
+          "unique_players": 2121,
+          "wins": 14277,
+          "losses": 15058
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1828,
+          "wins": 15293,
+          "losses": 14103
+        },
+        "overlapping_players": 759
+      },
+      {
+        "fold": 2,
+        "validation_start_us": 1531426742765137,
+        "validation_end_exclusive_us": 1532743246235159,
+        "train": {
+          "rows": 58679,
+          "unique_players": 3189,
+          "wins": 29552,
+          "losses": 29127
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1447,
+          "wins": 17637,
+          "losses": 11759
+        },
+        "overlapping_players": 776
+      },
+      {
+        "fold": 3,
+        "validation_start_us": 1532743246235159,
+        "validation_end_exclusive_us": 1534111440488007,
+        "train": {
+          "rows": 88059,
+          "unique_players": 3861,
+          "wins": 47171,
+          "losses": 40888
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1648,
+          "wins": 18147,
+          "losses": 11249
+        },
+        "overlapping_players": 933
+      },
+      {
+        "fold": 4,
+        "validation_start_us": 1534111440488007,
+        "validation_end_exclusive_us": 1535387788700007,
+        "train": {
+          "rows": 117493,
+          "unique_players": 4576,
+          "wins": 65316,
+          "losses": 52177
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1499,
+          "wins": 18945,
+          "losses": 10451
+        },
+        "overlapping_players": 915
+      },
+      {
+        "fold": 5,
+        "validation_start_us": 1535387788700007,
+        "validation_end_exclusive_us": 1536691738384094,
+        "train": {
+          "rows": 146901,
+          "unique_players": 5160,
+          "wins": 84268,
+          "losses": 62633
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 2152,
+          "wins": 18049,
+          "losses": 11347
+        },
+        "overlapping_players": 1072
+      }
+    ]
+  },
+  "billed_bytes": 1380974592,
+  "export_sha256": "f199c364b41bd07130933624e35c39a825e586d74aafc547840b67ad4a9fda8a",
+  "exported_utc": "2026-11-28T21:22:53.722385+00:00",
+  "estimated_bytes": 1379945942,
+  "queries": [
+    {
+      "name": "ad_reward_candidates",
+      "rows": 3947,
+      "estimated_bytes": 332489198,
+      "billed_bytes": 333447168,
+      "sql_matches_repository": true
+    },
+    {
+      "name": "quickplay_candidates",
+      "rows": 523430,
+      "estimated_bytes": 1047456744,
+      "billed_bytes": 1047527424,
+      "sql_matches_repository": true
+    }
+  ]
+}
