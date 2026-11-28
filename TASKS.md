@@ -24,7 +24,8 @@ We will keep this file up to date as we work through the project. Start with the
 - [x] T11a.2 - Run the new Colab export and check the real class counts, matching coverage and chronological splits. Quickplay has 220,545 matched attempts; ad rewards have only 50 positive players.
 - [x] T11a.3 - Choose the quickplay loss target, archive the aggregate audit and set up the evaluation plan before training. Keep the finished retention results unchanged.
 - [x] T11a.4 - Prepare the quickplay split and train dummy, Logistic Regression, Random Forest and XGBoost baselines on five purged chronological validation folds. E05 complete: Logistic Regression leads with mean AP 0.7059.
-- [ ] T11a.5a - Set the quickplay hyperparameter search and tune on the existing validation folds. Time RF search; use the HPC if the measured workload justifies it.
+- [x] T11a.5a.1 - Implement and freeze the laptop-friendly E06 tuning grid (37 candidates, 185 fits); verify the training split and tests.
+- [ ] T11a.5a.2 - Run E06 on Ryan's Windows laptop, verify the aggregate result ZIP, and compare against E05.
 - [ ] T11a.5b - Compare AutoGluon if feasible, freeze the settings and evaluate once on the held-out attempts, including seen/unseen-player results.
 
 ## P2 - Package the project
@@ -42,4 +43,4 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## Next up
 
-T11a.5a. Tune quickplay models and compare against E05. Ad reward prediction is on hold; no further BigQuery export is needed right now.
+T11a.5a.2. Run E06 locally and share the aggregate ZIP. No HPC or further BigQuery export is needed right now.
