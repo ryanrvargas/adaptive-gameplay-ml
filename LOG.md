@@ -2,6 +2,13 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - E06 tuning setup for my laptop (T11a.5a)
+
+- Decided to keep training on my laptop for now instead of using the HPC. Made `gameplay_ml/tune_quickplay.py` with a smaller grid than the retention search. Random Forest took most of the E05 runtime, so we are limiting its search to six shallower settings plus the original one.
+- 12 Logistic Regression, 7 Random Forest and 18 XGBoost configurations = 37 candidates and 185 fits across the same five folds. One CPU thread, seed 42 and the same package versions as E05. The original settings are included in each grid, so we compare against the baseline reproduced on the same computer, and also keep the archived Linux E05 AP.
+- The script checks the exact training hash, folds, source, features and model settings. It does not read test.csv. Saved the E06 protocol before starting the actual search. All three new synthetic tests passed and the previously prepared real E05 split passed the verification check without fitting a model.
+- Next: run E06 in my existing Windows virtual environment and share the aggregate result ZIP. No actual E06 scores or laptop runtimes yet. See README for the commands.
+
 ## 2026-11-28 - E05 quickplay baselines finished (T11a.4)
 
 - We added `prepare_quickplay.py`, `train_quickplay.py`, the pinned quickplay requirements and four tests. The split was reproduced from the exact uploaded ZIP. It matches our archived counts and fold boundaries, with 176,375 training attempts, 61 in the gap and 44,109 test attempts.
