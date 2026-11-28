@@ -170,6 +170,10 @@ LR has the highest observed mean AP, about 0.3051 above the dummy loss-rate base
 
 The 20 fits took 69.6 seconds overall; RF dominated training time. A parallel RF search could benefit from the HPC, but we should measure it and use the same settings in any comparison.
 
+## E06 - Hyperparameter search (planned)
+
+We decided to use my laptop instead of the HPC for now. The protocol is saved in [E06](experiments/E06/protocol.json) before we start the search. We have 37 configurations: 12 LR, seven RF and 18 XGBoost, with 185 fits using the same five folds, seed 42, one CPU thread and matching library versions. Limit Random Forest to the original setting and six shallow settings because it was the slowest in E05. The original configuration is included in each grid so we can measure tuning gains on Windows without confusing platform differences with improvements. The final test remains unused. No results yet.
+
 ## Limitations and interpretation
 
 - The event sample is obfuscated, from 2018, and limited to one game. It is not necessarily representative of current games.
