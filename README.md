@@ -11,6 +11,8 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Tune hyperparameters and compare with the baseline
 - [x] Compare with AutoGluon on five chronological validation folds
 - [x] Evaluate on the untouched test set
+- [x] Audit extended quickplay and future reward labels
+- [ ] Train and evaluate a separate quickplay loss model
 - [ ] Containerize the project and write the final report
 - [ ] Optional: build a playable puzzle-game demo
 - [ ] Optional: extend to purchase probability and future spending
@@ -102,7 +104,7 @@ The [figures and captions](docs/figures/README.md) are generated from the archiv
 
 ## Getting more gameplay and ad-reward data
 
-Download [the new Colab export notebook](notebooks/flood_it_extended_export.ipynb) and use our existing BigQuery sandbox. It checks the scan size and downloads `flood_it_extended.zip`. See [what we are trying to predict and how to run the audit](docs/extended_data.md). We haven't run these live queries yet. Keep this data separate from the completed retention experiment.
+Download [the new Colab export notebook](notebooks/flood_it_extended_export.ipynb) and use our existing BigQuery sandbox. It checks the scan size and downloads `flood_it_extended.zip`. See [what we are trying to predict and how to run the audit](docs/extended_data.md). The export passed our audit: 220,545 matched quickplay attempts (42.13% of starts) and only 50 future reward positives. We will focus on quickplay; see the [aggregate audit](docs/experiments/extended_data_audit.json) and the evaluation plan. Keep this data separate from the completed retention experiment.
 
 ## Keeping track of our work
 
