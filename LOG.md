@@ -2,6 +2,15 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Extended export finished and audited (T11a.2)
+
+- I was signed into the wrong Google account in Colab, which caused the 403 error. Signed in with the correct account and got `flood_it_extended.zip`. No permission, billing or SQL changes were needed.
+- Checked the ZIP, manifest row counts, label windows and feature counts. Both SQL statements match the repo, and BigQuery reports 1.286 GiB billed, below our 25 GiB scan cap. No player-level data went into GitHub. Saved the export hash and aggregate results in `docs/experiments/extended_data_audit.json`.
+- Ad rewards: 3,947 eligible players, but only 50 earned a reward in the next seven days (44 in training, six in test). We have 182 future reward events; predicting ad acceptance or revenue still isn't possible from these labels. We'll leave this target for later rather than train a model with too few test positives.
+- Quickplay: 523,430 starts from 10,166 players. We matched 220,545 (42.13%) to wins/losses from 7,581 players: 129,293 wins and 91,252 losses. Most missing outcomes were interrupted or restarted. Do not treat unmatched attempts as losses.
+- The proposed chronological quickplay split gives 176,375 training attempts, 61 excluded near the boundary and 44,109 test attempts. Five time-ordered validation folds each have 29,396 attempts and both classes. 1,599 players appear in both train and test; we'll report seen and unseen-player test results separately.
+- Next: build the quickplay training pipeline using the five earlier event counts and loss as the positive label. The evaluation plan is in `docs/extended_data.md`. No quickplay models trained yet. We'll time the baseline before deciding if we need the HPC. E01-E04 are unchanged.
+
 ## 2026-11-28 - BigQuery access issue (T11a.2)
 
 - I tried running the extended export in Colab. The first dry run returned a 403 Forbidden error because the signed-in account does not have `bigquery.jobs.create` on the selected Google Cloud project. Neither query ran, and we have no new data from this attempt.
