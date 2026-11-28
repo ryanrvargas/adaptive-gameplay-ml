@@ -62,6 +62,27 @@ We matched 42.13% of the 523,430 quickplay starts. Most excluded starts were int
 | Purged gap | 61 | 40 | 21 |
 | Test | 44,109 | 26,878 | 17,231 |
 
-The test boundary is September 11, 2018 at 18:48:58.384094 UTC. The five validation folds each have 29,396 attempts; the fitting sizes are 29,335, 58,679, 88,059, 117,493 and 146,901. Both classes are present in every fold. The archived audit records all exact validation boundaries and class counts. No quickplay model has been trained yet.
+The test boundary is September 11, 2018 at 18:48:58.384094 UTC. The five validation folds each have 29,396 attempts; the fitting sizes are 29,335, 58,679, 88,059, 117,493 and 146,901. Both classes are present in every fold. The archived audit records all exact validation boundaries and class counts. These were our checks before training. E05 is now complete; no final test performance has been measured.
+
+## E05 - Quickplay baselines
+
+To repeat the experiment locally using the same ZIP from Colab:
+
+```powershell
+python -m pip install -r requirements-quickplay.txt
+python -m gameplay_ml.prepare_quickplay data/raw/flood_it_extended.zip
+python -m gameplay_ml.train_quickplay
+```
+
+Use new output directories if repeating without removing existing files. The preparation script verifies the archived export hash and the split; the training script opens only the earlier training CSV. Model settings and summary metrics are archived under [E05](experiments/E05/). The full protocol was saved before model fitting.
+
+| Model | Mean AP ± SD | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier | Mean fit (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logistic Regression | 0.7059 ± 0.0408 | 0.7813 | 0.7248 | 0.6990 | 0.5404 | 0.5972 | 0.1948 | 0.075 |
+| XGBoost | 0.6977 ± 0.0399 | 0.7938 | 0.7200 | 0.6388 | 0.6854 | 0.6589 | 0.1833 | 0.454 |
+| Random Forest | 0.6214 ± 0.0741 | 0.7322 | 0.6708 | 0.5707 | 0.6542 | 0.6056 | 0.2062 | 12.517 |
+| Dummy | 0.4008 ± 0.0470 | 0.5000 | 0.5911 | 0.0960 | 0.2000 | 0.1297 | 0.2437 | 0.003 |
+
+We can rank future matched losses better than the dummy model using only previous gameplay counts. Logistic Regression leads on AP, but XGBoost has the best F1, ROC-AUC and Brier score. The AP difference is small compared with the variation across folds, so we'll keep both in the comparison. RF took the most time to fit. We will tune on these same folds and leave the final test set alone until we freeze our settings.
 
 No existing experiment results are replaced by this export.
