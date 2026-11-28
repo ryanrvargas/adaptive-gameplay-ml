@@ -85,4 +85,16 @@ Use new output directories if repeating without removing existing files. The pre
 
 We can rank future matched losses better than the dummy model using only previous gameplay counts. Logistic Regression leads on AP, but XGBoost has the best F1, ROC-AUC and Brier score. The AP difference is small compared with the variation across folds, so we'll keep both in the comparison. RF took the most time to fit. We will tune on these same folds and leave the final test set alone until we freeze our settings.
 
+## E06 - Tuning on the laptop (before running)
+
+We'll use a smaller search to keep the runtime reasonable on my computer. The model settings match E05, with these parameters varied:
+
+| Model | Settings searched | Candidates |
+| --- | --- | ---: |
+| Logistic Regression | C: 0.001, 0.01, 0.1, 1, 10, 100; class weight: none or balanced | 12 |
+| Random Forest | 100 trees; original unbounded depth/leaf 1, plus depth 3, 6, 10 and leaf 5 or 15 | 7 |
+| XGBoost | 100 trees; depth 2, 3, 6; learning rate 0.03, 0.1, 0.3; min child weight 1 or 5 | 18 |
+
+37 candidates, 185 fits, single CPU, no test predictions. Select by highest mean validation AP (ties keep the first candidate in grid order). Use the local original configuration for the before/after change and also record the archived E05 scores for comparison across platforms. All other settings and package versions stay the same. See the [frozen E06 protocol](experiments/E06/protocol.json) and the README for the commands. Actual results pending.
+
 No existing experiment results are replaced by this export.
