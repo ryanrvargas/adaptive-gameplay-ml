@@ -119,6 +119,25 @@ python -m gameplay_ml.train_quickplay
 
 E05 finished: Logistic Regression leads in validation AP (0.7059); XGBoost is close (0.6977). See [the E05 archive](docs/experiments/E05/) and [quickplay notes](docs/extended_data.md). The final 44,109 attempts are reserved for later. Don't upload local `data/` or `results/` files to Git.
 
+### Quickplay hyperparameter tuning (E06)
+
+We're running this experiment on my laptop. It checks the same E05 split and compares the original settings with tuned settings using the five validation folds. The final test is not used. Keep `flood_it_extended.zip` in `data/raw/` (the ZIP from Colab, not the first audit ZIP).
+
+In PowerShell with the baseline `.venv` activated, from the repo root:
+
+```powershell
+git pull --ff-only
+python -m pip install -r requirements-quickplay.txt
+python -m unittest discover -s tests -p "test_tune_quickplay.py" -v
+if (!(Test-Path data/processed/quickplay_split/split_summary.json)) {
+    python -m gameplay_ml.prepare_quickplay data/raw/flood_it_extended.zip
+}
+python -m gameplay_ml.tune_quickplay
+Compress-Archive -Path results/quickplay_tuning/* -DestinationPath results/quickplay_tuning.zip
+```
+
+If the quickplay split already exists, skip preparation. If the result directory already exists, use a new `--output` directory rather than overwriting prior runs. Share only `results/quickplay_tuning.zip`; it includes four aggregate result files, not player rows or models. The [E06 protocol](docs/experiments/E06/protocol.json) is frozen; results are pending.
+
 ## Keeping track of our work
 
 - [TASKS.md](TASKS.md) - What we need to do, by priority, and what's finished or blocked.
