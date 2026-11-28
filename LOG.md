@@ -2,6 +2,23 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - E05 quickplay baselines finished (T11a.4)
+
+- We added `prepare_quickplay.py`, `train_quickplay.py`, the pinned quickplay requirements and four tests. The split was reproduced from the exact uploaded ZIP. It matches our archived counts and fold boundaries, with 176,375 training attempts, 61 in the gap and 44,109 test attempts.
+- We kept the five earlier event counts as features and made loss the positive class. The 44,109 test attempts were set aside; the training script reads only train.csv and the split summary. Saved the protocol and model settings in GitHub before fitting the real models.
+- Ran the same four untuned baseline settings as E01 on five expanding chronological folds. Used one CPU thread and seed 42 in the existing Linux Python environment. All 20 fits finished. Verified the 20 distinct fold records, summary means and SDs, hashes, class prevalence and time boundaries. Four new tests passed; 16 tests passed overall, with two AutoGluon-specific tests skipped in this environment.
+
+| Model | Mean AP ± SD | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier | Mean fit (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logistic Regression | 0.7059 ± 0.0408 | 0.7813 | 0.7248 | 0.6990 | 0.5404 | 0.5972 | 0.1948 | 0.075 |
+| XGBoost | 0.6977 ± 0.0399 | 0.7938 | 0.7200 | 0.6388 | 0.6854 | 0.6589 | 0.1833 | 0.454 |
+| Random Forest | 0.6214 ± 0.0741 | 0.7322 | 0.6708 | 0.5707 | 0.6542 | 0.6056 | 0.2062 | 12.517 |
+| Dummy | 0.4008 ± 0.0470 | 0.5000 | 0.5911 | 0.0960 | 0.2000 | 0.1297 | 0.2437 | 0.003 |
+
+- Logistic Regression is in front on our main metric, AP for recorded losses. XGBoost is close (0.0082 behind), and catches a higher share of losses (68.5% vs 54.0%) at threshold 0.5, with lower Brier error. Random Forest was more variable. These are fold means, not final test results. Dummy's recall is not always zero: its training prior was above 0.5 in fold 1.
+- Total runtime was 69.6 s, including loading and verification. RF took 62.6 s in model fitting across five folds compared to 2.27 s for XGBoost and 0.375 s for LR. No blocker or HPC was needed for this run. A 24-config search at the untuned RF speed would take roughly 25 minutes serially, although shallower trees may be much faster; measure before making a larger allocation.
+- Next: T11a.5a, set our tuning grid and compare the tuned models on these same folds. Keep the test set untouched until the settings are frozen. The unmatched attempts are still excluded and our loss model only applies to matched outcomes; no causal or revenue claim.
+
 ## 2026-11-28 - Extended export finished and audited (T11a.2)
 
 - I was signed into the wrong Google account in Colab, which caused the 403 error. Signed in with the correct account and got `flood_it_extended.zip`. No permission, billing or SQL changes were needed.
