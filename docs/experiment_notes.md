@@ -151,7 +151,24 @@ The three [reproducible figures and captions](figures/README.md) cover tuning ga
 
 ## Next experiment — gameplay and ad rewards (T11a)
 
-I want to get closer to the original idea behind this project. The retention experiment is finished, so we're keeping those results as they are. We made [a new export](extended_data.md) for two separate targets: future recorded ad rewards and matched quickplay wins or losses. We have not run the live queries yet. The SQL and notebook passed preliminary checks, and three synthetic audit tests passed. Once we see the real positive and negative counts, we can decide which new model is worth training. We cannot predict actual ad acceptance or revenue using just reward events.
+I want to get closer to the original idea behind this project. The retention experiment is finished, so we're keeping those results as they are. We made [a new export](extended_data.md) for two separate targets: future recorded ad rewards and matched quickplay wins or losses. The live export and audit are complete. The observed reward cohort has just 50 positive players (six in the test set), so we're putting the reward target on hold. Of 523,430 quickplay starts, 220,545 (42.13%) matched a clear win or loss; the rest are not automatically losses. We cannot predict actual ad acceptance or revenue using just reward events.
+
+## E05 - Quickplay loss prediction
+
+This is a separate experiment, not a change to our retention models. We want to see if the player's previous gameplay tells us anything about their next attempt. We have 220,545 matched wins/losses across 7,581 players. The five features are previous counts of starts, wins, failures, resets and retries. The positive label is a recorded loss. We reserved 44,109 attempts for testing, removed 61 in the one-hour gap, and used 176,375 attempts for training. The five expanding validation folds are purged by one hour; each has 29,396 validation attempts.
+
+The four baseline settings match E01, with the positive class now meaning a loss. The protocol was frozen before training, including the source/split hashes and model settings. One CPU thread and seed 42. See [E05](experiments/E05/) for all fold metrics.
+
+| Model | Mean AP ± SD | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier | Mean fit (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logistic Regression | 0.7059 ± 0.0408 | 0.7813 | 0.7248 | 0.6990 | 0.5404 | 0.5972 | 0.1948 | 0.075 |
+| XGBoost | 0.6977 ± 0.0399 | 0.7938 | 0.7200 | 0.6388 | 0.6854 | 0.6589 | 0.1833 | 0.454 |
+| Random Forest | 0.6214 ± 0.0741 | 0.7322 | 0.6708 | 0.5707 | 0.6542 | 0.6056 | 0.2062 | 12.517 |
+| Dummy | 0.4008 ± 0.0470 | 0.5000 | 0.5911 | 0.0960 | 0.2000 | 0.1297 | 0.2437 | 0.003 |
+
+LR has the highest observed mean AP, about 0.3051 above the dummy loss-rate baseline. XGBoost is close, with better discrimination by ROC-AUC, higher recall and F1 at 0.5 and lower probability error (Brier). Do not say 70.59% accuracy: AP and accuracy are different metrics. We still need tuning and held-out testing. The folds are correlated because they expand in time, and players can have multiple attempts, so SDs are descriptive. At final testing, report performance on attempts from players seen versus absent in training. We can't say a predicted loss probability tells us the causal effect of changing game difficulty.
+
+The 20 fits took 69.6 seconds overall; RF dominated training time. A parallel RF search could benefit from the HPC, but we should measure it and use the same settings in any comparison.
 
 ## Limitations and interpretation
 
