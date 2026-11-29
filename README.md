@@ -15,7 +15,7 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Train quickplay baseline models on the five validation folds (E05)
 - [x] Tune and evaluate the quickplay loss model (E06–E08)
 - [x] Verify the Python reproducibility workflow from a clean source copy
-- [ ] Verify the Docker build/runtime on a machine with Docker
+- [x] Verify the manual Docker build/runtime on Windows with WSL 2
 - [ ] Write the final report
 - [x] Build and verify Color Shift demo and logged gameplay pilot
 - [ ] Optional: extend to purchase probability and future spending
