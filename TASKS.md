@@ -25,8 +25,10 @@ We will keep this file up to date as we work through the project. Start with the
 - [x] T11a.3 - Choose the quickplay loss target, archive the aggregate audit and set up the evaluation plan before training. Keep the finished retention results unchanged.
 - [x] T11a.4 - Prepare the quickplay split and train dummy, Logistic Regression, Random Forest and XGBoost baselines on five purged chronological validation folds. E05 complete: Logistic Regression leads with mean AP 0.7059.
 - [x] T11a.5a.1 - Implement and freeze the laptop-friendly E06 tuning grid (37 candidates, 185 fits); verify the training split and tests.
-- [ ] T11a.5a.2 - Run E06 on Ryan's Windows laptop, verify the aggregate result ZIP, and compare against E05.
-- [ ] T11a.5b - Compare AutoGluon if feasible, freeze the settings and evaluate once on the held-out attempts, including seen/unseen-player results.
+- [x] T11a.5a.2 - Run E06 on Ryan's Windows laptop, verify the aggregate result ZIP, and compare against E05. Best tuned AP: XGBoost 0.7454, RF 0.7252, LR 0.7059.
+- [x] T11a.5b.1 - Implement the bounded E07 AutoGluon portfolio and freeze inner splits; synthetic tests passed.
+- [ ] T11a.5b.2 - Run E07 on Ryan's laptop if memory permits, verify scores and record missing models if any.
+- [ ] T11a.5b.3 - Freeze final configurations and evaluate once on the held-out quickplay attempts, including seen/unseen-player results.
 
 ## P2 - Package the project
 
@@ -43,4 +45,4 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## Next up
 
-T11a.5a.2. Run E06 locally and share the aggregate ZIP. No HPC or further BigQuery export is needed right now.
+T11a.5b.2. Run E07 locally and share the aggregate ZIP. If memory guards block the run, review before proceeding to final testing.
