@@ -2,11 +2,16 @@
 
 import argparse
 from collections import deque
+import csv
 from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from pathlib import Path
 import random
+from time import monotonic
+from uuid import uuid4
 import webbrowser
 
 import joblib
@@ -21,6 +26,30 @@ COLORS = 5
 MOVE_LIMITS = {'standard': 12, 'practice': 18}
 MODEL_DIR = Path('results/quickplay_final/manual')
 PROTOCOL = Path('docs/experiments/E08/protocol.json')
+LOG_PATH = Path('results/gameplay_log.csv')
+LOG_FIELDS = ['session_id', 'round_number', 'board_id', 'started_utc', 'ended_utc',
+              'duration_seconds', 'model', 'loss_score', 'recommended_mode', 'selected_mode',
+              'accepted_recommendation', 'moves_allowed', 'moves_used', 'tiles_owned',
+              *LEVEL_FEATURES, 'outcome', 'lost_attempt']
+
+
+class RoundLog:
+    """Append local round records without replacing earlier sessions."""
+
+    def __init__(self, path=LOG_PATH):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.path.exists() and self.path.stat().st_size:
+            with self.path.open(encoding='utf-8', newline='') as file:
+                if next(csv.reader(file), []) != LOG_FIELDS:
+                    raise ValueError('Existing gameplay log has a different header. Choose a new --log-file.')
+        else:
+            with self.path.open('a', encoding='utf-8', newline='') as file:
+                csv.DictWriter(file, fieldnames=LOG_FIELDS).writeheader()
+
+    def append(self, record):
+        with self.path.open('a', encoding='utf-8', newline='') as file:
+            csv.DictWriter(file, fieldnames=LOG_FIELDS).writerow(record)
 
 
 @dataclass
@@ -76,10 +105,14 @@ def load_predictor(folder=MODEL_DIR, protocol_path=PROTOCOL):
 
 
 class Game:
-    def __init__(self, predict, seed=None):
+    def __init__(self, predict, seed=None, logger=None):
         self.predict = predict
         self.random = random.Random(seed)
         self.history = History()
+        self.logger = logger
+        self.session_id = uuid4().hex
+        self.logged_rounds = 0
+        self.failed_logs = 0
         self.new_board()
 
     def new_board(self):
@@ -106,8 +139,30 @@ class Game:
             raise ValueError('Choose a mode before starting a round.')
         self.mode = mode
         self.limit = MOVE_LIMITS[mode]
+        self.started_utc = datetime.now(timezone.utc).isoformat()
+        self.started_monotonic = monotonic()
         self.history.prior_starts += 1
         self.phase = 'playing'
+
+    def log_round(self, outcome):
+        if self.logger is None:
+            return
+        record = {'session_id': self.session_id, 'round_number': self.history.prior_starts,
+                  'board_id': sha256(json.dumps(self.original).encode()).hexdigest()[:16],
+                  'started_utc': self.started_utc, 'ended_utc': datetime.now(timezone.utc).isoformat(),
+                  'duration_seconds': round(monotonic() - self.started_monotonic, 3),
+                  'model': 'E08_XGBoost_tuned', 'loss_score': self.risk,
+                  'recommended_mode': self.suggested, 'selected_mode': self.mode,
+                  'accepted_recommendation': int(self.mode == self.suggested),
+                  'moves_allowed': self.limit, 'moves_used': self.moves, 'tiles_owned': len(region(self.board)),
+                  **self.snapshot, 'outcome': outcome,
+                  'lost_attempt': 1 if outcome == 'loss' else 0 if outcome == 'win' else ''}
+        try:
+            self.logger.append(record)
+            self.logged_rounds += 1
+        except OSError as exc:
+            self.failed_logs += 1
+            print(f'Warning: could not save round {record["round_number"]}: {exc}', flush=True)
 
     def color(self, color):
         if self.phase != 'playing' or type(color) is not int or not 0 <= color < COLORS:
@@ -121,15 +176,24 @@ class Game:
         if len(region(self.board)) == SIZE * SIZE:
             self.phase = 'won'
             self.history.prior_wins += 1
+            self.log_round('win')
         elif self.moves == self.limit:
             self.phase = 'lost'
             self.history.prior_failures += 1
+            self.log_round('loss')
 
     def reset(self):
         if self.phase != 'playing':
             raise ValueError('Only an active round can be reset.')
         self.history.prior_resets += 1  # A reset is not a recorded loss.
+        self.log_round('reset')
         self.prepare()
+
+    def abandon(self):
+        # Record a started round on normal shutdown, but don't invent a loss.
+        if self.phase == 'playing':
+            self.phase = 'abandoned'
+            self.log_round('abandoned')
 
     def retry(self):
         if self.phase != 'lost':
@@ -156,7 +220,9 @@ class Game:
         return {'board': self.board, 'owned': owned, 'phase': self.phase, 'moves': self.moves,
                 'limit': self.limit, 'mode': self.mode, 'history': asdict(self.history),
                 'prediction_inputs': self.snapshot, 'loss_score': self.risk,
-                'suggested_mode': self.suggested, 'move_limits': MOVE_LIMITS}
+                'suggested_mode': self.suggested, 'move_limits': MOVE_LIMITS,
+                'logging_enabled': self.logger is not None, 'logged_rounds': self.logged_rounds,
+                'failed_logs': self.failed_logs}
 
 
 def make_server(game, port):
@@ -164,7 +230,7 @@ def make_server(game, port):
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
-            pass  # No request or player logs are stored.
+            pass  # No HTTP request logs are stored.
 
         def reply(self, payload, content_type='application/json', status=200):
             self.send_response(status)
@@ -216,20 +282,30 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--seed', type=int)
     parser.add_argument('--no-browser', action='store_true')
+    parser.add_argument('--log-file', type=Path, default=LOG_PATH)
+    parser.add_argument('--no-log', action='store_true', help='Play without saving round records.')
     args = parser.parse_args()
     try:
         predictor = load_predictor()
     except FileNotFoundError:
         parser.exit(1, 'Missing the local E08 model or protocol. Keep results/quickplay_final/manual/ from your E08 run. See README.\n')
-    with make_server(Game(predictor, args.seed), args.port) as server:
+    try:
+        logger = None if args.no_log else RoundLog(args.log_file)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f'Could not open gameplay log: {exc}\n')
+    game = Game(predictor, args.seed, logger)
+    with make_server(game, args.port) as server:
         url = f'http://127.0.0.1:{server.server_port}'
         print(f'Color Shift is running at {url}. Press Ctrl+C to stop.', flush=True)
+        print(f'Round logging: {logger.path.resolve() if logger else "disabled"}', flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             print('\nDemo stopped.')
+        finally:
+            game.abandon()
 
 
 if __name__ == '__main__':
