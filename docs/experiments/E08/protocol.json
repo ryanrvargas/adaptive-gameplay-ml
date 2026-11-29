@@ -1,0 +1,300 @@
+{
+  "experiment": "E08_quickplay_final_holdout",
+  "split": {
+    "source_sha256": "f199c364b41bd07130933624e35c39a825e586d74aafc547840b67ad4a9fda8a",
+    "features": [
+      "prior_starts",
+      "prior_wins",
+      "prior_failures",
+      "prior_resets",
+      "prior_retries"
+    ],
+    "target": "lost_attempt",
+    "label_window_us": 3600000000,
+    "test_boundary_us": 1536691738384094,
+    "train": {
+      "rows": 176375,
+      "unique_players": 6240,
+      "wins": 102375,
+      "losses": 74000
+    },
+    "gap": {
+      "rows": 61,
+      "unique_players": 20,
+      "wins": 40,
+      "losses": 21
+    },
+    "test": {
+      "rows": 44109,
+      "unique_players": 2940,
+      "wins": 26878,
+      "losses": 17231
+    },
+    "train_csv_sha256": "a7fd24f94e52ec73a719dcfee69005595447c68e90f235fcd7e7a8f94251ef2f",
+    "test_csv_sha256": "eb12d5a1a618b072998f9622f0b1237cf4ab9295143b5f4fab8ba862bf67c064",
+    "folds": [
+      {
+        "fold": 1,
+        "train_end": 29335,
+        "validation_start": 29395,
+        "validation_end": 58791,
+        "validation_start_us": 1530140227338049,
+        "validation_end_exclusive_us": 1531426742765137,
+        "train": {
+          "rows": 29335,
+          "unique_players": 2121,
+          "wins": 14277,
+          "losses": 15058
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1828,
+          "wins": 15293,
+          "losses": 14103
+        },
+        "overlapping_players": 759
+      },
+      {
+        "fold": 2,
+        "train_end": 58679,
+        "validation_start": 58791,
+        "validation_end": 88187,
+        "validation_start_us": 1531426742765137,
+        "validation_end_exclusive_us": 1532743246235159,
+        "train": {
+          "rows": 58679,
+          "unique_players": 3189,
+          "wins": 29552,
+          "losses": 29127
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1447,
+          "wins": 17637,
+          "losses": 11759
+        },
+        "overlapping_players": 776
+      },
+      {
+        "fold": 3,
+        "train_end": 88059,
+        "validation_start": 88187,
+        "validation_end": 117583,
+        "validation_start_us": 1532743246235159,
+        "validation_end_exclusive_us": 1534111440488007,
+        "train": {
+          "rows": 88059,
+          "unique_players": 3861,
+          "wins": 47171,
+          "losses": 40888
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1648,
+          "wins": 18147,
+          "losses": 11249
+        },
+        "overlapping_players": 933
+      },
+      {
+        "fold": 4,
+        "train_end": 117493,
+        "validation_start": 117583,
+        "validation_end": 146979,
+        "validation_start_us": 1534111440488007,
+        "validation_end_exclusive_us": 1535387788700007,
+        "train": {
+          "rows": 117493,
+          "unique_players": 4576,
+          "wins": 65316,
+          "losses": 52177
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 1499,
+          "wins": 18945,
+          "losses": 10451
+        },
+        "overlapping_players": 915
+      },
+      {
+        "fold": 5,
+        "train_end": 146901,
+        "validation_start": 146979,
+        "validation_end": 176375,
+        "validation_start_us": 1535387788700007,
+        "validation_end_exclusive_us": 1536691738384094,
+        "train": {
+          "rows": 146901,
+          "unique_players": 5160,
+          "wins": 84268,
+          "losses": 62633
+        },
+        "validation": {
+          "rows": 29396,
+          "unique_players": 2152,
+          "wins": 18049,
+          "losses": 11347
+        },
+        "overlapping_players": 1072
+      }
+    ]
+  },
+  "features": [
+    "prior_starts",
+    "prior_wins",
+    "prior_failures",
+    "prior_resets",
+    "prior_retries"
+  ],
+  "target": "lost_attempt",
+  "seed": 42,
+  "cpu_threads": 1,
+  "classification_threshold": 0.5,
+  "primary_metric": "average_precision",
+  "validation_selected_model": "XGBoost (tuned)",
+  "validation_selection": {
+    "rule": "highest mean loss AP on E06/E07 outer validation; do not change after final evaluation",
+    "tuned_xgboost_ap": 0.7454245105626265,
+    "automl_two_family_ap": 0.7364118574069514,
+    "tuned_random_forest_ap": 0.7251582569145621,
+    "tuned_logistic_regression_ap": 0.7058959821590004
+  },
+  "test_groups": {
+    "all": {
+      "rows": 44109,
+      "unique_players": 2940,
+      "wins": 26878,
+      "losses": 17231
+    },
+    "seen_in_training": {
+      "rows": 36079,
+      "unique_players": 1599,
+      "wins": 22573,
+      "losses": 13506
+    },
+    "not_seen_in_training": {
+      "rows": 8030,
+      "unique_players": 1341,
+      "wins": 4305,
+      "losses": 3725
+    }
+  },
+  "manual": {
+    "packages": {
+      "numpy": "2.2.6",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2",
+      "xgboost": "3.0.5",
+      "threadpoolctl": "3.8.0"
+    },
+    "baseline_settings": {
+      "Dummy": {
+        "strategy": "prior"
+      },
+      "Logistic Regression": {
+        "preprocessing": "StandardScaler fitted within each fold",
+        "C": 1,
+        "solver": "lbfgs",
+        "max_iter": 1000,
+        "random_state": 42
+      },
+      "Random Forest": {
+        "n_estimators": 100,
+        "random_state": 42,
+        "n_jobs": 1
+      },
+      "XGBoost": {
+        "n_estimators": 100,
+        "max_depth": 6,
+        "learning_rate": 0.3,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "random_state": 42,
+        "n_jobs": 1,
+        "tree_method": "hist"
+      }
+    },
+    "best_parameters": {
+      "Logistic Regression": {
+        "logisticregression__C": 100,
+        "logisticregression__class_weight": null
+      },
+      "Random Forest": {
+        "max_depth": 10,
+        "min_samples_leaf": 15,
+        "n_estimators": 100
+      },
+      "XGBoost": {
+        "learning_rate": 0.1,
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "n_estimators": 100
+      }
+    },
+    "models": [
+      "Dummy",
+      "Logistic Regression (untuned)",
+      "Logistic Regression (tuned)",
+      "Random Forest (untuned)",
+      "Random Forest (tuned)",
+      "XGBoost (untuned)",
+      "XGBoost (tuned)"
+    ]
+  },
+  "automl": {
+    "packages": {
+      "autogluon.tabular": "1.5.0",
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.7.2",
+      "xgboost": "3.1.3",
+      "lightgbm": "4.6.0",
+      "threadpoolctl": "3.6.0",
+      "typing_extensions": "4.16.0"
+    },
+    "portfolio": {
+      "LR": {},
+      "XGB": {
+        "n_estimators": 100,
+        "max_depth": 3,
+        "learning_rate": 0.1
+      }
+    },
+    "expected_models": [
+      "LinearModel",
+      "XGBoost"
+    ],
+    "expected_inner_split": {
+      "inner_fit": {
+        "rows": 141048,
+        "unique_players": 5042,
+        "wins": 80438,
+        "losses": 60610
+      },
+      "inner_gap": {
+        "rows": 52,
+        "unique_players": 20,
+        "wins": 28,
+        "losses": 24
+      },
+      "inner_tune": {
+        "rows": 35275,
+        "unique_players": 2349,
+        "wins": 21909,
+        "losses": 13366
+      }
+    },
+    "inner_holdout_fraction": 0.2,
+    "inner_gap_us": 3600000000,
+    "bagging": false,
+    "stacking": false,
+    "weighted_ensemble": true,
+    "refit_on_inner_train_and_tune": true,
+    "inner_gap_excluded_from_refit": true,
+    "reason": "LightGBM skipped in all five E07 folds. Freeze the effective two-family variant; do not add it back after seeing test metrics."
+  },
+  "test_used_for_selection": false,
+  "reporting": "Evaluate each frozen model once overall and aggregate by player seen/absent in training; no model selection, thresholds or tuning on the holdout."
+}
