@@ -130,6 +130,12 @@ class DemoTests(unittest.TestCase):
             state = Game(predict, seed=1).state()
             self.assertGreaterEqual(state['loss_score'], 0)
             self.assertLessEqual(state['loss_score'], 1)
+            # The training-only artifact has explicit provenance, not test metrics.
+            metadata.update(experiment='E08_training_only_demo_rebuild',
+                            source_protocol=protocol['experiment'], test_used=False)
+            (folder/'experiment.json').write_text(json.dumps(metadata))
+            rebuilt = load_predictor(folder, folder/'protocol.json')
+            self.assertEqual(Game(rebuilt, seed=1).state()['loss_score'], state['loss_score'])
 
     def test_local_http_game(self):
         with make_server(Game(lambda _: 0.6, seed=1), 0) as server:
