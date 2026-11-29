@@ -15,7 +15,7 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Train quickplay baseline models on the five validation folds (E05)
 - [x] Tune and evaluate the quickplay loss model (E06–E08)
 - [ ] Containerize the project and write the final report
-- [ ] Optional: build a playable puzzle-game demo
+- [x] Build Color Shift puzzle-game demo (local laptop smoke test pending)
 - [ ] Optional: extend to purchase probability and future spending
 
 ## Getting started
@@ -187,6 +187,19 @@ python -m gameplay_ml.plot_quickplay
 ```
 
 Use a separate plotting environment. See [figures and captions](docs/figures/README.md).
+
+## Play the Color Shift demo
+
+The model training is finished. Color Shift is an original Flood-It-style puzzle that demonstrates the frozen XGBoost loss score and an optional difficulty suggestion. It uses the selected model from E08, not a new model.
+
+From the repo root on Windows:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m gameplay_ml.demo
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to stop. Keep the original E08 `results/quickplay_final/manual/selected_model.joblib` and `experiment.json` on your laptop; don't upload them to Git. The demo is local, does not access player-level data, and needs no new training. [How to play and verification notes](docs/demo.md).
 
 ## Keeping track of our work
 
