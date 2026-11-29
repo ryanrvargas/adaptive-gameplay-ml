@@ -136,7 +136,27 @@ python -m gameplay_ml.tune_quickplay
 Compress-Archive -Path results/quickplay_tuning/* -DestinationPath results/quickplay_tuning.zip
 ```
 
-If the quickplay split already exists, skip preparation. If the result directory already exists, use a new `--output` directory rather than overwriting prior runs. Share only `results/quickplay_tuning.zip`; it includes four aggregate result files, not player rows or models. The [E06 protocol](docs/experiments/E06/protocol.json) is frozen; results are pending.
+If the quickplay split already exists, skip preparation. If the result directory already exists, use a new `--output` directory rather than overwriting prior runs. Share only `results/quickplay_tuning.zip`; it includes four aggregate result files, not player rows or models. The [E06 protocol and results](docs/experiments/E06/) are archived; the 185 fits finished in 559.6 seconds on Windows.
+
+### Quickplay AutoGluon comparison (E07)
+
+E06 is complete. XGBoost leads at 0.7454 mean validation AP. We'll try a small AutoGluon portfolio on the laptop: Logistic Regression, LightGBM and XGBoost. It uses the same five outer validation folds, an inner chronological 80/20 split with a one-hour gap, a weighted ensemble and a refit on the inner fit and tuning rows. No bags/stacks, no GPU, one CPU thread. The [E07 protocol](docs/experiments/E07/protocol.json) is frozen.
+
+Use the separate AutoGluon Python environment from E03. Close memory-heavy apps first. Run from the repo root in PowerShell:
+
+```powershell
+git pull --ff-only
+.\.venv-automl\Scripts\python.exe -m pip install -r requirements-automl.txt
+.\.venv-automl\Scripts\python.exe -m gameplay_ml.train_quickplay_automl
+```
+
+If the environment is missing, create it with `py -3.11 -m venv .venv-automl` before installing. Do not install PyTorch or disable memory guards to suppress the optional warnings. If a fit fails, send the error; don't rerun with the same output folder. Once all five folds finish:
+
+```powershell
+Compress-Archive -Path results/quickplay_automl/*.csv,results/quickplay_automl/experiment.json -DestinationPath results/quickplay_automl.zip
+```
+
+Upload the ZIP; leave the trained model directories and player data out of GitHub. E07 records any model skipped by AutoGluon so we don't misrepresent a partial run.
 
 ## Keeping track of our work
 
