@@ -81,7 +81,10 @@ def load_predictor(folder=MODEL_DIR, protocol_path=PROTOCOL):
     # unfamiliar joblib file. The demo does not read train.csv or test.csv.
     protocol = json.loads(protocol_path.read_text(encoding='utf-8'))
     meta = json.loads((folder / 'experiment.json').read_text(encoding='utf-8'))
-    if (meta['experiment'] != protocol['experiment'] or meta['group'] != 'manual' or
+    original_e08 = meta['experiment'] == protocol['experiment']
+    rebuilt = (meta['experiment'] == 'E08_training_only_demo_rebuild' and
+               meta.get('source_protocol') == protocol['experiment'] and meta.get('test_used') is False)
+    if (not (original_e08 or rebuilt) or meta['group'] != 'manual' or
             meta['train_csv_sha256'] != protocol['split']['train_csv_sha256'] or
             meta['validation_selected_model'] != 'XGBoost (tuned)' or
             protocol['features'] != LEVEL_FEATURES or protocol['target'] != 'lost_attempt'):
@@ -282,13 +285,14 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--seed', type=int)
     parser.add_argument('--no-browser', action='store_true')
+    parser.add_argument('--model-dir', type=Path, default=MODEL_DIR)
     parser.add_argument('--log-file', type=Path, default=LOG_PATH)
     parser.add_argument('--no-log', action='store_true', help='Play without saving round records.')
     args = parser.parse_args()
     try:
-        predictor = load_predictor()
+        predictor = load_predictor(args.model_dir)
     except FileNotFoundError:
-        parser.exit(1, 'Missing the local E08 model or protocol. Keep results/quickplay_final/manual/ from your E08 run. See README.\n')
+        parser.exit(1, 'Missing the local model or protocol. Keep your E08 model or run gameplay_ml.build_demo_model and use --model-dir results/demo_model. See README.\n')
     try:
         logger = None if args.no_log else RoundLog(args.log_file)
     except (OSError, ValueError) as exc:
