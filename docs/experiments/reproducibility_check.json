@@ -1,0 +1,121 @@
+{
+  "status": "python_workflow_passed_container_runtime_pending",
+  "source_snapshot_commit": "c16906c7dd6d13c36e3103b91c82041d8e40046e",
+  "source_files": 104,
+  "byte_identical_files": 92,
+  "equivalent_after_crlf_normalization": 12,
+  "python": "3.12.14",
+  "manual_packages": {
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.5",
+    "threadpoolctl": "3.8.0",
+    "joblib": "1.5.3"
+  },
+  "note": "Clean source copy using existing verified virtual environments; new joblib pin 1.6.0 matches the previous Windows run. A fresh Docker install has not been tested.",
+  "pip_check": {
+    "manual": "passed",
+    "automl": "passed"
+  },
+  "splits": {
+    "retention": {
+      "source_sha256": "474e7ed636a5891ace36645fe5d5bc6b593be47b8f3abaef26ef9eee7ed67c79",
+      "train_csv_sha256": "ccd6f1c36d6efcea5e082f95a992d15233734745581ba90d13cfe92fdc616ec9",
+      "test_csv_sha256": "621a63b527bd935b9de9dbdfb960198a6a36ffd1504c153b67afa5deafee2973",
+      "train": {
+        "players": 2795,
+        "returned": 818,
+        "did_not_return": 1977
+      },
+      "test": {
+        "players": 790,
+        "returned": 177,
+        "did_not_return": 613
+      },
+      "gap": {
+        "players": 362,
+        "returned": 81,
+        "did_not_return": 281
+      },
+      "fold_count": 5
+    },
+    "quickplay": {
+      "source_sha256": "f199c364b41bd07130933624e35c39a825e586d74aafc547840b67ad4a9fda8a",
+      "train_csv_sha256": "a7fd24f94e52ec73a719dcfee69005595447c68e90f235fcd7e7a8f94251ef2f",
+      "test_csv_sha256": "eb12d5a1a618b072998f9622f0b1237cf4ab9295143b5f4fab8ba862bf67c064",
+      "train": {
+        "rows": 176375,
+        "unique_players": 6240,
+        "wins": 102375,
+        "losses": 74000
+      },
+      "gap": {
+        "rows": 61,
+        "unique_players": 20,
+        "wins": 40,
+        "losses": 21
+      },
+      "test": {
+        "rows": 44109,
+        "unique_players": 2940,
+        "wins": 26878,
+        "losses": 17231
+      },
+      "fold_count": 5
+    }
+  },
+  "validation_reproduction": {
+    "E01": {
+      "fold_records": 20,
+      "max_absolute_metric_differences": {
+        "average_precision": 0,
+        "roc_auc": 0,
+        "accuracy": 0,
+        "balanced_accuracy": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "brier_score": 1.3566707757206586e-9
+      }
+    },
+    "E05": {
+      "fold_records": 20,
+      "max_absolute_metric_differences": {
+        "average_precision": 0,
+        "roc_auc": 0,
+        "accuracy": 0,
+        "balanced_accuracy": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "brier_score": 0
+      }
+    }
+  },
+  "automated_tests": {
+    "manual": {
+      "total": 35,
+      "passed": 30,
+      "skipped": 5
+    },
+    "automl": {
+      "total": 35,
+      "passed": 35,
+      "skipped": 0
+    }
+  },
+  "demo_rebuild": {
+    "training_rows": 176375,
+    "test_csv_absent": true,
+    "initial_history_score": 0.5377897620201111,
+    "reference_score": 0.5377897024154663,
+    "absolute_difference": 5.960464477539063e-8
+  },
+  "holdout_predictions_generated": false,
+  "existing_results_overwritten": false,
+  "docker": {
+    "status": "not_run",
+    "reason": "No Docker, Podman, or Apptainer runtime available."
+  }
+}
