@@ -35,7 +35,7 @@ We will keep this file up to date as we work through the project. Start with the
 ## P2 - Package the project
 
 - [x] T12a - Verify the clean-source Python workflow, reproduce both exact splits and E01/E05 validation metrics, add the training-only demo rebuild and reproducibility guide.
-- [ ] T12b - Build the updated Docker manual image and run the verification command on a machine with Docker. Optional separate AutoML/plot image checks.
+- [x] T12b - Build and verify the manual Docker image on Ryan's Windows laptop. 28 applicable tests passed, seven optional skips; both split hashes and E01 validation reproduced. Optional AutoML/plot Docker targets untested.
 - [ ] T13 - Write the final report (five pages or less) and make the submission ZIP.
 - [x] T14 - Assess HPC need. All training and tuning fit within local CPU resources, so no HPC job was required.
 
@@ -51,4 +51,4 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## Next up
 
-T12b. Verify the Docker container on Ryan's laptop if Docker is available. The clean-source Python verification passed. Then T13: finish the research report and submission ZIP.
+T13. Finish the research report (five pages or less) and submission ZIP. Python and manual Docker reproducibility checks passed.
