@@ -85,7 +85,7 @@ Use new output directories if repeating without removing existing files. The pre
 
 We can rank future matched losses better than the dummy model using only previous gameplay counts. Logistic Regression leads on AP, but XGBoost has the best F1, ROC-AUC and Brier score. The AP difference is small compared with the variation across folds, so we'll keep both in the comparison. RF took the most time to fit. We will tune on these same folds and leave the final test set alone until we freeze our settings.
 
-## E06 - Tuning on the laptop (before running)
+## E06 - Tuning on the laptop (prespecified grid)
 
 We'll use a smaller search to keep the runtime reasonable on my computer. The model settings match E05, with these parameters varied:
 
@@ -95,6 +95,22 @@ We'll use a smaller search to keep the runtime reasonable on my computer. The mo
 | Random Forest | 100 trees; original unbounded depth/leaf 1, plus depth 3, 6, 10 and leaf 5 or 15 | 7 |
 | XGBoost | 100 trees; depth 2, 3, 6; learning rate 0.03, 0.1, 0.3; min child weight 1 or 5 | 18 |
 
-37 candidates, 185 fits, single CPU, no test predictions. Select by highest mean validation AP (ties keep the first candidate in grid order). Use the local original configuration for the before/after change and also record the archived E05 scores for comparison across platforms. All other settings and package versions stay the same. See the [frozen E06 protocol](experiments/E06/protocol.json) and the README for the commands. Actual results pending.
+37 candidates, 185 fits, single CPU, no test predictions. Select by highest mean validation AP (ties keep the first candidate in grid order). Use the local original configuration for the before/after change and also record the archived E05 scores for comparison across platforms. All other settings and package versions stay the same. See the [frozen E06 protocol](experiments/E06/protocol.json) and the README for the commands. See the results below.
+
+## E06 - Results from Windows
+
+| Model | Original AP | Tuned AP ± SD | AP change | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XGBoost | 0.6977 | 0.7454 ± 0.0518 | +0.0477 | 0.8184 | 0.7392 | 0.6799 | 0.6492 | 0.6588 | 0.1688 |
+| Random Forest | 0.6214 | 0.7252 ± 0.0573 | +0.1037 | 0.8079 | 0.7272 | 0.6576 | 0.6606 | 0.6548 | 0.1748 |
+| Logistic Regression | 0.7059 | 0.7059 ± 0.0408 | +0.000003 | 0.7813 | 0.7248 | 0.6990 | 0.5405 | 0.5972 | 0.1948 |
+
+XGBoost moved into first place on mean validation AP, and Random Forest had the largest gain. Logistic Regression barely changed. XGBoost with just depth 2, 100 trees, learning rate 0.1 and min child weight 1 was the best setting. Random Forest used 100 trees with depth 10 and minimum leaf size 15. Logistic Regression used C=100, without class weighting; the gain was negligible. Limiting tree depth/leaf complexity appears useful on these folds. We cannot conclude that the differences generalize until final testing. Tuned XGBoost has lower recall at the fixed 0.5 threshold than its untuned version, even though AP and Brier improved. No final test results yet.
+
+The Windows run took 559.6 seconds. Search time was 43.1 s for LR, 453.6 s for RF and 54.0 s for XGBoost. No HPC required. The exact candidate and fold scores are in [E06](experiments/E06/).
+
+## E07 - Smaller AutoGluon comparison (before running)
+
+Same five outer folds and loss AP metric. Use an independent fixed portfolio: LR, LightGBM (100 boost rounds), XGBoost (100 trees, depth 3, learning rate 0.1). For each outer fold, the last approximately 20% of outer training is the inner tuning block, with a one-hour purge. AutoGluon selects/weights models on inner tuning only, then refits its selected model or ensemble components on the inner fit and tune rows (not the gap). There is no bagging, stacking or GPU; memory guards stay on. Record actual trained families and stop if fewer than two train. If some are missing, don't present it as a complete three-family comparison. Manual models use all outer training rows; AutoGluon uses fewer rows because of the inner purge. See [E07 protocol](experiments/E07/protocol.json). Two tests passed using synthetic data only. Actual E07 results pending.
 
 No existing experiment results are replaced by this export.
