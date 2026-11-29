@@ -2,6 +2,13 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - First gameplay test and persistent logging (T16b/T16c)
+
+- I played about 15 rounds on my laptop with the actual game. The game runs, but the first version only kept in-memory counters; individual round records are not available. Do not invent results or treat the reported 15 rounds as a measured dataset.
+- Added `results/gameplay_log.csv`. It appends one row when a round ends (win, loss, reset, or abandonment on normal Ctrl+C shutdown). Each row includes an anonymous session ID, round/board ID, timestamps, duration, the exact five pre-attempt model inputs, loss score, recommendation and choice, move budget/usage, owned tiles and outcome. Resets/abandonment have an empty loss label rather than being counted as losses. A hard shutdown can leave an active round unrecorded.
+- Logging is enabled by default and stays on the computer; the UI shows the number of saved rounds and errors. The history resets on restart, but records stay in the file under separate session IDs. No identifying details or actual user IDs are stored. The CSV is ignored by Git.
+- Six demo tests passed, including multiple sessions appending to the same file, four outcomes, input snapshots, retry board ID, and rejection of an incompatible CSV header. JavaScript syntax passed. Next: pull the update, restart the local server and play 10 logged rounds, then share the CSV for a descriptive smoke check. This is not a controlled evaluation of the difficulty policy.
+
 ## 2026-11-28 - Color Shift gameplay demo (T16)
 
 - Made a small original flood puzzle so we can demonstrate what the quickplay model could do in a game. Added `gameplay_ml/demo.py`, `demo.html` and `tests/test_demo.py`. It loads our own E08 selected XGBoost model from the manual results folder. It checks the saved metadata and settings and uses the same five pre-attempt inputs. No training or test CSVs are read and no new models are fitted for the demo.
