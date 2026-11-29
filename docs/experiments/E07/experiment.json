@@ -1,0 +1,580 @@
+{
+  "experiment": "E07_quickplay_automl",
+  "run_utc": "2026-11-29T00:43:20.289125+00:00",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "packages": {
+    "autogluon.tabular": "1.5.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.1.3",
+    "lightgbm": "4.6.0",
+    "threadpoolctl": "3.6.0",
+    "typing_extensions": "4.16.0"
+  },
+  "seed": 42,
+  "cpu_threads": 1,
+  "source_sha256": "f199c364b41bd07130933624e35c39a825e586d74aafc547840b67ad4a9fda8a",
+  "train_csv_sha256": "a7fd24f94e52ec73a719dcfee69005595447c68e90f235fcd7e7a8f94251ef2f",
+  "features": [
+    "prior_starts",
+    "prior_wins",
+    "prior_failures",
+    "prior_resets",
+    "prior_retries"
+  ],
+  "target": "lost_attempt",
+  "folds": [
+    {
+      "fold": 1,
+      "train_end": 29335,
+      "validation_start": 29395,
+      "validation_end": 58791,
+      "validation_start_us": 1530140227338049,
+      "validation_end_exclusive_us": 1531426742765137,
+      "train": {
+        "rows": 29335,
+        "unique_players": 2121,
+        "wins": 14277,
+        "losses": 15058
+      },
+      "validation": {
+        "rows": 29396,
+        "unique_players": 1828,
+        "wins": 15293,
+        "losses": 14103
+      },
+      "overlapping_players": 759
+    },
+    {
+      "fold": 2,
+      "train_end": 58679,
+      "validation_start": 58791,
+      "validation_end": 88187,
+      "validation_start_us": 1531426742765137,
+      "validation_end_exclusive_us": 1532743246235159,
+      "train": {
+        "rows": 58679,
+        "unique_players": 3189,
+        "wins": 29552,
+        "losses": 29127
+      },
+      "validation": {
+        "rows": 29396,
+        "unique_players": 1447,
+        "wins": 17637,
+        "losses": 11759
+      },
+      "overlapping_players": 776
+    },
+    {
+      "fold": 3,
+      "train_end": 88059,
+      "validation_start": 88187,
+      "validation_end": 117583,
+      "validation_start_us": 1532743246235159,
+      "validation_end_exclusive_us": 1534111440488007,
+      "train": {
+        "rows": 88059,
+        "unique_players": 3861,
+        "wins": 47171,
+        "losses": 40888
+      },
+      "validation": {
+        "rows": 29396,
+        "unique_players": 1648,
+        "wins": 18147,
+        "losses": 11249
+      },
+      "overlapping_players": 933
+    },
+    {
+      "fold": 4,
+      "train_end": 117493,
+      "validation_start": 117583,
+      "validation_end": 146979,
+      "validation_start_us": 1534111440488007,
+      "validation_end_exclusive_us": 1535387788700007,
+      "train": {
+        "rows": 117493,
+        "unique_players": 4576,
+        "wins": 65316,
+        "losses": 52177
+      },
+      "validation": {
+        "rows": 29396,
+        "unique_players": 1499,
+        "wins": 18945,
+        "losses": 10451
+      },
+      "overlapping_players": 915
+    },
+    {
+      "fold": 5,
+      "train_end": 146901,
+      "validation_start": 146979,
+      "validation_end": 176375,
+      "validation_start_us": 1535387788700007,
+      "validation_end_exclusive_us": 1536691738384094,
+      "train": {
+        "rows": 146901,
+        "unique_players": 5160,
+        "wins": 84268,
+        "losses": 62633
+      },
+      "validation": {
+        "rows": 29396,
+        "unique_players": 2152,
+        "wins": 18049,
+        "losses": 11347
+      },
+      "overlapping_players": 1072
+    }
+  ],
+  "primary_metric": "average_precision",
+  "classification_threshold": 0.5,
+  "portfolio": {
+    "LR": {},
+    "GBM": {
+      "num_boost_round": 100
+    },
+    "XGB": {
+      "n_estimators": 100,
+      "max_depth": 3,
+      "learning_rate": 0.1
+    }
+  },
+  "inner_holdout_fraction": 0.2,
+  "inner_gap_us": 3600000000,
+  "bagging": false,
+  "stacking": false,
+  "weighted_ensemble": true,
+  "refit_on_inner_train_and_tune": true,
+  "inner_gap_excluded_from_refit": true,
+  "full_portfolio_all_folds": false,
+  "per_fold_details": [
+    {
+      "fold": 1,
+      "inner_fit": {
+        "rows": 23403,
+        "unique_players": 1740,
+        "wins": 12719,
+        "losses": 10684
+      },
+      "inner_gap": {
+        "rows": 65,
+        "unique_players": 17,
+        "wins": 41,
+        "losses": 24
+      },
+      "inner_tune": {
+        "rows": 5867,
+        "unique_players": 770,
+        "wins": 1517,
+        "losses": 4350
+      },
+      "outer_train": {
+        "rows": 29335,
+        "unique_players": 2121,
+        "wins": 14277,
+        "losses": 15058
+      },
+      "selected_model": "WeightedEnsemble_L2",
+      "refit_model": "WeightedEnsemble_L2_FULL",
+      "trained_portfolio_models": [
+        "LinearModel",
+        "XGBoost"
+      ],
+      "missing_portfolio_models": [
+        "LightGBM"
+      ],
+      "refit_mapping": {
+        "LinearModel": "LinearModel_FULL",
+        "WeightedEnsemble_L2": "WeightedEnsemble_L2_FULL"
+      },
+      "refit_samples": {
+        "LinearModel_FULL": 29270,
+        "WeightedEnsemble_L2_FULL": 5867
+      },
+      "inner_leaderboard": [
+        {
+          "model": "LinearModel",
+          "score_val": 0.9389313382056541,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.011011838912963867,
+          "fit_time": 0.08308124542236328,
+          "pred_time_val_marginal": 0.011011838912963867,
+          "fit_time_marginal": 0.08308124542236328,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": 0.9389313382056541,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.01301121711730957,
+          "fit_time": 0.16106534004211426,
+          "pred_time_val_marginal": 0.001999378204345703,
+          "fit_time_marginal": 0.07798409461975098,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "XGBoost",
+          "score_val": 0.888197987584598,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.004515647888183594,
+          "fit_time": 0.3989734649658203,
+          "pred_time_val_marginal": 0.004515647888183594,
+          "fit_time_marginal": 0.3989734649658203,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        }
+      ],
+      "fit_seconds": 2.8908462999388576
+    },
+    {
+      "fold": 2,
+      "inner_fit": {
+        "rows": 46887,
+        "unique_players": 2858,
+        "wins": 22211,
+        "losses": 24676
+      },
+      "inner_gap": {
+        "rows": 56,
+        "unique_players": 21,
+        "wins": 34,
+        "losses": 22
+      },
+      "inner_tune": {
+        "rows": 11736,
+        "unique_players": 864,
+        "wins": 7307,
+        "losses": 4429
+      },
+      "outer_train": {
+        "rows": 58679,
+        "unique_players": 3189,
+        "wins": 29552,
+        "losses": 29127
+      },
+      "selected_model": "WeightedEnsemble_L2",
+      "refit_model": "WeightedEnsemble_L2_FULL",
+      "trained_portfolio_models": [
+        "LinearModel",
+        "XGBoost"
+      ],
+      "missing_portfolio_models": [
+        "LightGBM"
+      ],
+      "refit_mapping": {
+        "LinearModel": "LinearModel_FULL",
+        "WeightedEnsemble_L2": "WeightedEnsemble_L2_FULL"
+      },
+      "refit_samples": {
+        "LinearModel_FULL": 58623,
+        "WeightedEnsemble_L2_FULL": 11736
+      },
+      "inner_leaderboard": [
+        {
+          "model": "LinearModel",
+          "score_val": 0.6923967890866295,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.014001131057739258,
+          "fit_time": 0.11026906967163086,
+          "pred_time_val_marginal": 0.014001131057739258,
+          "fit_time_marginal": 0.11026906967163086,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": 0.6923967890866295,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.01668262481689453,
+          "fit_time": 0.21680593490600586,
+          "pred_time_val_marginal": 0.0026814937591552734,
+          "fit_time_marginal": 0.106536865234375,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "XGBoost",
+          "score_val": 0.5191251850785281,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.004999637603759766,
+          "fit_time": 0.0630044937133789,
+          "pred_time_val_marginal": 0.004999637603759766,
+          "fit_time_marginal": 0.0630044937133789,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        }
+      ],
+      "fit_seconds": 1.9480565000558272
+    },
+    {
+      "fold": 3,
+      "inner_fit": {
+        "rows": 70353,
+        "unique_players": 3461,
+        "wins": 36495,
+        "losses": 33858
+      },
+      "inner_gap": {
+        "rows": 94,
+        "unique_players": 18,
+        "wins": 48,
+        "losses": 46
+      },
+      "inner_tune": {
+        "rows": 17612,
+        "unique_players": 1059,
+        "wins": 10628,
+        "losses": 6984
+      },
+      "outer_train": {
+        "rows": 88059,
+        "unique_players": 3861,
+        "wins": 47171,
+        "losses": 40888
+      },
+      "selected_model": "WeightedEnsemble_L2",
+      "refit_model": "WeightedEnsemble_L2_FULL",
+      "trained_portfolio_models": [
+        "LinearModel",
+        "XGBoost"
+      ],
+      "missing_portfolio_models": [
+        "LightGBM"
+      ],
+      "refit_mapping": {
+        "LinearModel": "LinearModel_FULL",
+        "WeightedEnsemble_L2": "WeightedEnsemble_L2_FULL"
+      },
+      "refit_samples": {
+        "LinearModel_FULL": 87965,
+        "WeightedEnsemble_L2_FULL": 17612
+      },
+      "inner_leaderboard": [
+        {
+          "model": "LinearModel",
+          "score_val": 0.7654870134942977,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.01900005340576172,
+          "fit_time": 0.15099263191223145,
+          "pred_time_val_marginal": 0.01900005340576172,
+          "fit_time_marginal": 0.15099263191223145,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": 0.7654870134942977,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.021999120712280273,
+          "fit_time": 0.2911205291748047,
+          "pred_time_val_marginal": 0.0029990673065185547,
+          "fit_time_marginal": 0.14012789726257324,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "XGBoost",
+          "score_val": 0.5760167045404839,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.00598454475402832,
+          "fit_time": 0.09096980094909668,
+          "pred_time_val_marginal": 0.00598454475402832,
+          "fit_time_marginal": 0.09096980094909668,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        }
+      ],
+      "fit_seconds": 2.1003781999461353
+    },
+    {
+      "fold": 4,
+      "inner_fit": {
+        "rows": 93938,
+        "unique_players": 4004,
+        "wins": 50705,
+        "losses": 43233
+      },
+      "inner_gap": {
+        "rows": 56,
+        "unique_players": 21,
+        "wins": 32,
+        "losses": 24
+      },
+      "inner_tune": {
+        "rows": 23499,
+        "unique_players": 1451,
+        "wins": 14579,
+        "losses": 8920
+      },
+      "outer_train": {
+        "rows": 117493,
+        "unique_players": 4576,
+        "wins": 65316,
+        "losses": 52177
+      },
+      "selected_model": "WeightedEnsemble_L2",
+      "refit_model": "WeightedEnsemble_L2_FULL",
+      "trained_portfolio_models": [
+        "LinearModel",
+        "XGBoost"
+      ],
+      "missing_portfolio_models": [
+        "LightGBM"
+      ],
+      "refit_mapping": {
+        "XGBoost": "XGBoost_FULL",
+        "LinearModel": "LinearModel_FULL",
+        "WeightedEnsemble_L2": "WeightedEnsemble_L2_FULL"
+      },
+      "refit_samples": {
+        "XGBoost_FULL": 117437,
+        "LinearModel_FULL": 117437,
+        "WeightedEnsemble_L2_FULL": 23499
+      },
+      "inner_leaderboard": [
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": 0.743513154968375,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.042327165603637695,
+          "fit_time": 0.5182912349700928,
+          "pred_time_val_marginal": 0.003998756408691406,
+          "fit_time_marginal": 0.18653130531311035,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "LinearModel",
+          "score_val": 0.7432143536766668,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.02930593490600586,
+          "fit_time": 0.1967604160308838,
+          "pred_time_val_marginal": 0.02930593490600586,
+          "fit_time_marginal": 0.1967604160308838,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "XGBoost",
+          "score_val": 0.6249663920437134,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.00902247428894043,
+          "fit_time": 0.13499951362609863,
+          "pred_time_val_marginal": 0.00902247428894043,
+          "fit_time_marginal": 0.13499951362609863,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        }
+      ],
+      "fit_seconds": 2.7006113999523222
+    },
+    {
+      "fold": 5,
+      "inner_fit": {
+        "rows": 117461,
+        "unique_players": 4576,
+        "wins": 65296,
+        "losses": 52165
+      },
+      "inner_gap": {
+        "rows": 59,
+        "unique_players": 19,
+        "wins": 41,
+        "losses": 18
+      },
+      "inner_tune": {
+        "rows": 29381,
+        "unique_players": 1498,
+        "wins": 18931,
+        "losses": 10450
+      },
+      "outer_train": {
+        "rows": 146901,
+        "unique_players": 5160,
+        "wins": 84268,
+        "losses": 62633
+      },
+      "selected_model": "WeightedEnsemble_L2",
+      "refit_model": "WeightedEnsemble_L2_FULL",
+      "trained_portfolio_models": [
+        "LinearModel",
+        "XGBoost"
+      ],
+      "missing_portfolio_models": [
+        "LightGBM"
+      ],
+      "refit_mapping": {
+        "XGBoost": "XGBoost_FULL",
+        "LinearModel": "LinearModel_FULL",
+        "WeightedEnsemble_L2": "WeightedEnsemble_L2_FULL"
+      },
+      "refit_samples": {
+        "XGBoost_FULL": 146842,
+        "LinearModel_FULL": 146842,
+        "WeightedEnsemble_L2_FULL": 29381
+      },
+      "inner_leaderboard": [
+        {
+          "model": "WeightedEnsemble_L2",
+          "score_val": 0.6938207344612208,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.05297660827636719,
+          "fit_time": 0.6128389835357666,
+          "pred_time_val_marginal": 0.005000114440917969,
+          "fit_time_marginal": 0.21319055557250977,
+          "stack_level": 2,
+          "can_infer": true,
+          "fit_order": 3
+        },
+        {
+          "model": "LinearModel",
+          "score_val": 0.6892512013979107,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.03798270225524902,
+          "fit_time": 0.24665069580078125,
+          "pred_time_val_marginal": 0.03798270225524902,
+          "fit_time_marginal": 0.24665069580078125,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 2
+        },
+        {
+          "model": "XGBoost",
+          "score_val": 0.5709722689340158,
+          "eval_metric": "average_precision",
+          "pred_time_val": 0.009993791580200195,
+          "fit_time": 0.15299773216247559,
+          "pred_time_val_marginal": 0.009993791580200195,
+          "fit_time_marginal": 0.15299773216247559,
+          "stack_level": 1,
+          "can_infer": true,
+          "fit_order": 1
+        }
+      ],
+      "fit_seconds": 3.057089699897915
+    }
+  ],
+  "test_used": false,
+  "total_wall_seconds": 13.287879599956796
+}
