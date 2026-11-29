@@ -2,6 +2,11 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Docker Desktop startup blocker (T12b)
+
+- I pulled the latest code on Windows. `docker version` reported the installed Docker client (28.5.1), but the `desktop-linux` engine's named pipe was unavailable. No container build or verification ran yet.
+- Next: open Docker Desktop, wait for the engine to start, and rerun `docker version`. When both Client and Server appear, build the manual image and run verification. No need to change project code or reinstall Docker at this point.
+
 ## 2026-11-28 - Reproducibility check and container setup (T12)
 
 - Copied all 104 files from the GitHub source tree at c16906c7dd6d13c36e3103b91c82041d8e40046e into a separate clean directory. 92 were byte-identical; the remaining 12 differed only by CRLF line endings. Verified both original source ZIPs, both prepared train/test hashes, all fold counts and the exact chronological split summaries.
