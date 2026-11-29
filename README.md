@@ -13,7 +13,7 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Evaluate on the untouched test set
 - [x] Audit extended quickplay and future reward labels
 - [x] Train quickplay baseline models on the five validation folds (E05)
-- [ ] Tune and evaluate the quickplay loss model
+- [x] Tune and evaluate the quickplay loss model (E06–E08)
 - [ ] Containerize the project and write the final report
 - [ ] Optional: build a playable puzzle-game demo
 - [ ] Optional: extend to purchase probability and future spending
@@ -177,7 +177,16 @@ Compress-Archive -Path results/quickplay_final/manual/*.csv,results/quickplay_fi
 Compress-Archive -Path results/quickplay_final/automl/*.csv,results/quickplay_final/automl/experiment.json -DestinationPath results/quickplay_final_automl.zip
 ```
 
-Share both ZIPs. Do not upload the local model files or player data. The manual run saves a selected XGBoost model locally for the demo. If training hits an error, share the error and do not tune models against the test results.
+Both E08 evaluations are complete and verified. [Archived E08 results](docs/experiments/E08/) show tuned XGBoost leading with test AP 0.7012, accuracy 72.44% and loss recall 60.09%. The test set has been used; do not tune or choose models based on it. Keep the selected model file in `results/quickplay_final/manual/` for the local demo. No player data or model files belong in Git.
+
+To regenerate the quickplay paper figures using only the archived metrics:
+
+```powershell
+python -m pip install -r requirements-plots.txt
+python -m gameplay_ml.plot_quickplay
+```
+
+Use a separate plotting environment. See [figures and captions](docs/figures/README.md).
 
 ## Keeping track of our work
 
