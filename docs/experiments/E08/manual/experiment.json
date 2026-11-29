@@ -1,0 +1,130 @@
+{
+  "experiment": "E08_quickplay_final_holdout",
+  "group": "manual",
+  "run_utc": "2026-11-29T00:59:30.008083+00:00",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.5",
+    "threadpoolctl": "3.8.0"
+  },
+  "protocol_sha256": "3c2da579e693eb5133d2260f8025cbb6ce4ed4eddd22fd566ff60ab0b87ff525",
+  "source_sha256": "f199c364b41bd07130933624e35c39a825e586d74aafc547840b67ad4a9fda8a",
+  "train_csv_sha256": "a7fd24f94e52ec73a719dcfee69005595447c68e90f235fcd7e7a8f94251ef2f",
+  "test_csv_sha256": "eb12d5a1a618b072998f9622f0b1237cf4ab9295143b5f4fab8ba862bf67c064",
+  "validation_selected_model": "XGBoost (tuned)",
+  "train": {
+    "rows": 176375,
+    "unique_players": 6240,
+    "wins": 102375,
+    "losses": 74000
+  },
+  "test_groups": {
+    "all": {
+      "rows": 44109,
+      "unique_players": 2940,
+      "wins": 26878,
+      "losses": 17231
+    },
+    "seen_in_training": {
+      "rows": 36079,
+      "unique_players": 1599,
+      "wins": 22573,
+      "losses": 13506
+    },
+    "not_seen_in_training": {
+      "rows": 8030,
+      "unique_players": 1341,
+      "wins": 4305,
+      "losses": 3725
+    }
+  },
+  "details": {
+    "Dummy": {
+      "base_settings": {
+        "strategy": "prior"
+      },
+      "overrides": {}
+    },
+    "Logistic Regression (untuned)": {
+      "base_settings": {
+        "preprocessing": "StandardScaler fitted within each fold",
+        "C": 1.0,
+        "solver": "lbfgs",
+        "max_iter": 1000,
+        "random_state": 42
+      },
+      "overrides": {}
+    },
+    "Logistic Regression (tuned)": {
+      "base_settings": {
+        "preprocessing": "StandardScaler fitted within each fold",
+        "C": 1.0,
+        "solver": "lbfgs",
+        "max_iter": 1000,
+        "random_state": 42
+      },
+      "overrides": {
+        "logisticregression__C": 100,
+        "logisticregression__class_weight": null
+      }
+    },
+    "Random Forest (untuned)": {
+      "base_settings": {
+        "n_estimators": 100,
+        "random_state": 42,
+        "n_jobs": 1
+      },
+      "overrides": {}
+    },
+    "Random Forest (tuned)": {
+      "base_settings": {
+        "n_estimators": 100,
+        "random_state": 42,
+        "n_jobs": 1
+      },
+      "overrides": {
+        "max_depth": 10,
+        "min_samples_leaf": 15,
+        "n_estimators": 100
+      }
+    },
+    "XGBoost (untuned)": {
+      "base_settings": {
+        "n_estimators": 100,
+        "max_depth": 6,
+        "learning_rate": 0.3,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "random_state": 42,
+        "n_jobs": 1,
+        "tree_method": "hist"
+      },
+      "overrides": {}
+    },
+    "XGBoost (tuned)": {
+      "base_settings": {
+        "n_estimators": 100,
+        "max_depth": 6,
+        "learning_rate": 0.3,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "random_state": 42,
+        "n_jobs": 1,
+        "tree_method": "hist"
+      },
+      "overrides": {
+        "learning_rate": 0.1,
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "n_estimators": 100
+      }
+    }
+  },
+  "test_used": true,
+  "test_used_for_selection": false,
+  "total_wall_seconds": 93.77253670000937
+}
