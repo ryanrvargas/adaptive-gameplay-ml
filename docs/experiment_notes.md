@@ -260,6 +260,10 @@ python -m gameplay_ml.audit_demo_log results/gameplay_log.csv
 
 Two synthetic audit tests passed. The game and its logging are verified on the laptop. This pilot is a functional demonstration, not an effectiveness study.
 
+## Reproducibility and container verification
+
+From a separate clean copy of the GitHub source, rebuilt both splits using the exact original export ZIPs. All four train/test hashes matched. E01 and E05 validation metrics reproduced (max E01 discrepancy 1.36e-9 Brier; E05 exact), with no final-test predictions. All 35 tests passed in the Linux AutoGluon environment. The frozen demo model was rebuilt using training data only. On Windows, the manual Docker image built successfully in 115.6 s, installed the pinned packages, and ran 28 applicable tests (seven optional skips). Python 3.11.18 inside the container reproduced both splits and E01 validation. Separate AutoGluon/plot Docker images were not tested, though their Python workflows were verified. No HPC was needed. See [the archived report](experiments/reproducibility_check.json) and [instructions](reproducibility.md).
+
 ## Limitations and interpretation
 
 - The event sample is obfuscated, from 2018, and limited to one game. It is not necessarily representative of current games.
