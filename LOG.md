@@ -2,6 +2,15 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Reproducibility check and container setup (T12)
+
+- Copied all 104 files from the GitHub source tree at c16906c7dd6d13c36e3103b91c82041d8e40046e into a separate clean directory. 92 were byte-identical; the remaining 12 differed only by CRLF line endings. Verified both original source ZIPs, both prepared train/test hashes, all fold counts and the exact chronological split summaries.
+- Added `verify_reproducibility.py`. Independently reran all 20 E01 and 20 E05 validation fits using the pinned core package versions. All E05 metrics matched exactly; all E01 metrics matched except a Brier difference of 1.36e-9. No final holdout predictions were generated and archived results remain unchanged.
+- Tested the clean copy with the existing Linux Python 3.12.14 environments. Both environments passed pip check. After the new verification test was added, manual suite: 35 tests, 30 passed and five AutoGluon-specific skips; AutoGluon environment: all 35 passed. These are not fresh dependency installs.
+- Added `build_demo_model.py` to rebuild the selected frozen XGBoost model from a training-only folder containing no test.csv. Rebuilt from 176,375 rows and loaded the local artifact; the initial prediction matched the pilot within 5.96e-8. This is not a new experiment.
+- Consolidated requirements for manual training, pinned joblib/cloudpickle to the versions already observed in my Windows run, and updated the Dockerfile with separate manual, AutoGluon and plotting images. Raw data/model files are excluded from the build context. No Docker/Podman/Apptainer runtime is installed here, so image build and execution are still pending on my computer. Do not claim a successful container run yet.
+- Saved the [reproducibility report](docs/experiments/reproducibility_check.json) and [instructions](docs/reproducibility.md). The exact original ZIPs are needed for frozen experiment replay (a fresh export's manifest/hash differs). Next: run the Docker verification if available, then write the final report and package the submission.
+
 ## 2026-11-28 - Logged gameplay pilot completed (T16c.2)
 
 - I uploaded the actual local gameplay CSV. The audit found 14 completed rounds from one session, all 14 distinct boards. All timestamps, feature snapshots, recommendation/choice, move counts and outcome labels are consistent. Raw session/board IDs and individual records are left out of GitHub.
