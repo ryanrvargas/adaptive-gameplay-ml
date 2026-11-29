@@ -2,6 +2,14 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Manual Docker container verified (T12b)
+
+- Built `adaptive-gameplay-ml:manual` on my Windows laptop using Docker Desktop 4.48.0 and WSL 2. The clean build finished in 115.6 seconds, including installation and pip check; the image uses Python 3.11.18. Base image digest: `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
+- Ran the test suite in the container: 35 discovered, 28 passed, seven skipped because the manual image intentionally omits AutoGluon and plotting dependencies, zero failures. The separate Linux AutoGluon environment already passed all 35 tests.
+- Mounted the two original ZIPs read-only and ran `verify_reproducibility`. Both data splits and all four CSV hashes matched exactly, and all 20 E01 validation records reproduced; maximum metric difference 1.36e-9 (Brier). No final holdout predictions, no overwrites, no new model selection.
+- Verified the uploaded terminal output against the archived protocol. Saved the aggregate container run and image digest in `docs/experiments/reproducibility_check.json`. Terminal output SHA-256: `c6f9292e4cb1e133662e6ccc32894dee5648cf0037ad68d30571828252f8b853`.
+- Reproducibility and the manual Docker workflow are complete. Optional separate AutoML/plot Docker targets have not been built; their Python workflows were already tested. Next: final report and submission ZIP.
+
 ## 2026-11-28 - Docker Desktop engine restored (T12b)
 
 - `docker desktop start --timeout 120` started Docker Desktop successfully. Client and Linux server both report Docker Engine 28.5.1; Desktop 4.48.0. WSL 2 is running, including docker-desktop. The startup blocker is resolved.
