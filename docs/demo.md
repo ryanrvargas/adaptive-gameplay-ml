@@ -13,7 +13,7 @@ git pull --ff-only
 
 The browser should open at http://127.0.0.1:8765. If it doesn't open, enter the URL manually. Press Ctrl+C in the terminal to stop. Use `--port 8766` if the default port is already in use, and `--seed 42` if we want the same starting board in a presentation.
 
-Keep `results/quickplay_final/manual/selected_model.joblib` and its `experiment.json` from the verified E08 run. Only load our own trusted local model. The program checks the saved settings and input metadata against the E08 protocol; it does not open the training or test CSVs or retrain anything. If the saved file is missing, stop and let me know instead of rerunning final testing. No new dependencies, BigQuery, HPC or internet are required for play.
+Keep `results/quickplay_final/manual/selected_model.joblib` and its `experiment.json` from the verified E08 run. Only load our own trusted local model. The program checks the saved settings and input metadata against the E08 protocol; it does not open the training or test CSVs or retrain anything. If the saved file is missing, prepare the exact quickplay split and run `python -m gameplay_ml.build_demo_model`, then `python -m gameplay_ml.demo --model-dir results/demo_model`. This rebuild uses only the earlier training data and does not score the final test. See [the reproducibility guide](reproducibility.md). No new dependencies, BigQuery, HPC or internet are required for play.
 
 ## How to play
 
