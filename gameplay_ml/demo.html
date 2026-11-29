@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Shift | Adaptive Gameplay</title>
+<style>
+:root{--ink:#182a42;--muted:#596c84;--line:#dce4ee;--bg:#edf2f8;--accent:#244fc0;--green:#187d71;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1160px;margin:auto;padding:27px 25px 17px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.2px;line-height:1.12}h2{font-size:17px;letter-spacing:-.2px}header p{color:var(--muted);margin-top:6px}
+.tag{font-size:11px;font-weight:750;letter-spacing:.85px;padding:7px 12px;border-radius:999px;background:#deebff;color:#244fc0;white-space:nowrap}
+main{max-width:1160px;margin:auto;padding:0 25px 30px;display:grid;grid-template-columns:minmax(340px,1.15fr) minmax(310px,.85fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:21px;box-shadow:0 6px 20px #243b5c09}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.overline{font-size:10px;color:var(--muted);font-weight:750;letter-spacing:1.2px;text-transform:uppercase}
+.counter{font-size:24px;font-weight:780;letter-spacing:-.9px}.status{border-radius:100px;padding:5px 11px;background:#e9f2f3;color:var(--green);font-size:12px;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:460px;margin:0 auto;border-radius:11px;padding:6px;background:#dce4ee}
+.tile{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:clamp(12px,2vw,20px);position:relative;border:2px solid transparent}
+.tile.owned{border-color:#fff;box-shadow:inset 0 0 0 2px #102331}.tile.owned::after{position:absolute;content:' ';width:5px;height:5px;border-radius:50%;background:currentColor;top:4px;right:4px}
+.c0{background:#2859cb;color:white}.c1{background:#138a7c;color:white}.c2{background:#f6c64d;color:#322b17}.c3{background:#e57495;color:#3c1523}.c4{background:#a993e5;color:#29174e}
+.hint{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:10px auto 12px;max-width:460px;gap:8px}
+.palette{display:flex;gap:8px;margin:12px 0;justify-content:center}.palette button{flex:1;max-width:82px;border:2px solid transparent;font-size:16px;font-weight:800;min-height:43px;border-radius:10px}
+button{cursor:pointer;font:inherit;transition:transform .12s,opacity .12s;border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--ink);background:white;font-weight:650}button:hover:not(:disabled){transform:translateY(-1px);border-color:#8298b9}button:focus-visible{outline:3px solid #92b6ff;outline-offset:3px}button:disabled{opacity:.47;cursor:default}
+.message{padding:12px 14px;background:#f5f7fb;border-radius:12px;margin-top:14px;font-size:13px;min-height:63px}.message strong{display:block;margin-bottom:3px;font-size:15px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.primary:hover:not(:disabled){border-color:var(--accent);background:#183eaa}.secondary{background:#f7f9fc}.suggested{border:2px solid var(--accent);background:#eff4ff;color:#244fc0}.suggested.primary{background:var(--accent);color:white}.recommended-label{display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;margin-top:2px}.actions button small{display:block;font-size:12px;font-weight:500;margin-top:3px}
+.side{display:grid;gap:15px}.risk-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.score{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-2px;margin:7px 0}.score small{font-size:15px;color:var(--muted);letter-spacing:0;font-weight:600}.meter{height:9px;background:#e5ebf3;border-radius:99px;overflow:hidden;margin:13px 0}.meter div{height:100%;background:var(--accent);border-radius:inherit;transition:width .2s}
+.recommendation{background:#edf4ff;border:1px solid #d5e4ff;color:#29477c;border-radius:12px;padding:12px;font-size:13px;margin-top:8px}.muted{color:var(--muted);font-size:12px}.footnote{font-size:12px;color:var(--muted);margin-top:13px;line-height:1.5}
+.history{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 16px}.stat{background:#f3f6fa;border-radius:9px;text-align:center;padding:8px 2px}.stat b{display:block;font-size:19px}.stat span{font-size:10px;color:var(--muted);font-weight:650}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td{padding:5px 0;border-bottom:1px solid #eaf0f5}td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}td:first-child{color:var(--muted)}tr:last-child td{border-bottom:0}
+.banner{padding:9px 12px;color:#a32331;background:#fde9ec;border-radius:9px;display:none;margin-top:10px;font-size:13px}footer{max-width:1160px;margin:auto;padding:0 25px 24px;color:var(--muted);font-size:12px}
+@media(max-width:780px){header{padding:20px 14px 14px;align-items:flex-start}.tag{font-size:9px}main{grid-template-columns:1fr;padding:0 14px 24px}.card{padding:16px}.side{grid-template-columns:1fr}footer{padding:0 14px 20px}}
+</style>
+</head>
+<body>
+<header><div><h1>Color Shift</h1><p>Flood the board. Explore how gameplay history informs a model.</p></div><div class="tag">LOCAL ML DEMO</div></header>
+<main>
+<section class="card" aria-label="Puzzle game">
+ <div class="game-head"><div><div class="overline">Moves remaining</div><div class="counter" id="moves">—</div></div><div class="status" id="status">Loading</div></div>
+ <div class="board" id="board" role="img" aria-label="Game board"></div>
+ <div class="hint"><span>● Outlined tiles are yours</span><span>Match adjacent tiles · keys 1–5</span></div>
+ <div class="palette" id="palette" aria-label="Pick a color"></div>
+ <div class="message" aria-live="polite"><strong id="message-title">Loading game…</strong><span id="message-body"></span></div>
+ <div class="actions" id="actions"></div><div id="error" class="banner" role="alert"></div>
+</section>
+<aside class="side">
+ <section class="card"><div class="risk-top"><div class="overline">Before this attempt</div><div class="tag">XGBOOST · E08</div></div>
+  <div class="score" id="score">—</div><h2>Predicted loss score</h2><div class="meter"><div id="meter" style="width:0%"></div></div>
+  <div class="recommendation" id="recommendation">Waiting for the model.</div>
+  <p class="footnote">The score comes from the frozen model trained on matched Flood-It! attempts. This original game is a demonstration, not a validated prediction of the outcome here. The 0.5 suggestion rule is illustrative; you choose the move limit.</p>
+ </section>
+ <section class="card"><h2>Session history</h2><p class="muted">Counters update as you play.</p><div class="history" id="history"></div>
+  <div class="overline">Exact model inputs at prediction</div><table aria-label="Five pre-attempt model inputs"><tbody id="snapshot"></tbody></table>
+  <p class="footnote">The current attempt's outcome is never used to predict that attempt. Resets are not counted as losses. History stays in memory and clears when the server stops.</p>
+ </section>
+</aside>
+</main>
+<footer>Research prototype · No ads, rewards, purchases or external data collection.</footer>
+<script>
+const colors=['Blue','Teal','Gold','Pink','Purple'];
+const features=[['prior_starts','Starts'],['prior_wins','Wins'],['prior_failures','Losses'],['prior_resets','Resets'],['prior_retries','Retries']];
+const $=id=>document.getElementById(id); let state=null,busy=false;
+function button(text,action,value,cls,subtitle=''){
+ const b=document.createElement('button');b.className=cls;b.textContent=text;
+ if(subtitle){const s=document.createElement('small');s.textContent=subtitle;b.append(s);}
+ b.addEventListener('click',()=>act(action,value));return b;
+}
+function render(){
+ if(!state)return;const s=state,ready=s.phase==='ready',playing=s.phase==='playing';
+ $('moves').textContent=s.limit===null?'Choose a mode':`${s.limit-s.moves} / ${s.limit}`;
+ $('status').textContent={ready:'Ready',playing:'Playing',won:'Won',lost:'Lost'}[s.phase];
+ const owned=new Set(s.owned.map(p=>p.join(',')));$('board').replaceChildren();
+ s.board.forEach((row,r)=>row.forEach((c,col)=>{const t=document.createElement('div');t.className=`tile c${c}${owned.has(`${r},${col}`)?' owned':''}`;t.textContent=c+1;t.title=colors[c]+(owned.has(`${r},${col}`)?', owned':'');$('board').append(t);}));
+ $('board').setAttribute('aria-label',`Eight by eight puzzle board, ${owned.size} of 64 tiles controlled.`);
+ $('palette').replaceChildren();colors.forEach((c,i)=>{const b=button(String(i+1),'color',i,`c${i}`);b.title=c;b.setAttribute('aria-label',`Choose ${c} (${i+1})`);b.disabled=!playing||i===s.board[0][0]||busy;$('palette').append(b);});
+ $('score').textContent=`${(s.loss_score*100).toFixed(1)}%`;$('meter').style.width=`${s.loss_score*100}%`;
+ const suggest=s.suggested_mode==='practice'?'Practice mode suggested (+6 moves).':'Standard mode suggested.';
+ $('recommendation').textContent=`${suggest} Both modes remain available; the model never changes your choice.`;
+ $('history').replaceChildren();$('snapshot').replaceChildren();features.forEach(([key,label])=>{
+   const cell=document.createElement('div');cell.className='stat';const b=document.createElement('b'),sp=document.createElement('span');b.textContent=s.history[key];sp.textContent=label;cell.append(b,sp);$('history').append(cell);
+   const tr=document.createElement('tr'),td=document.createElement('td'),v=document.createElement('td');td.textContent=key;v.textContent=s.prediction_inputs[key];tr.append(td,v);$('snapshot').append(tr);
+ });
+ const messages={ready:['Choose your move limit','Start at the top-left. Select a new color to expand your region. Fill every tile before the move limit.'],playing:[`${owned.size} of 64 tiles covered`,s.mode==='practice'?'Practice mode. Change colors to grow your region.':'Standard mode. Change colors to grow your region.'],won:['Board cleared!','Nice. This win will be part of the next prediction.'],lost:['Out of moves','That loss is saved in this session. Retry the same board or try a new one.']};
+ $('message-title').textContent=messages[s.phase][0];$('message-body').textContent=messages[s.phase][1];$('actions').replaceChildren();
+ if(ready){for(const [mode,label] of [['standard','Standard'],['practice','Practice']]){const selected=s.suggested_mode===mode;const b=button(label,'start',mode,selected?'primary suggested':'secondary',`${s.move_limits[mode]} moves${selected?' · Suggested':''}`);$('actions').append(b);}}
+ if(playing){$('actions').append(button('Reset this board','reset',null,'secondary','Does not count as a loss'));}
+ if(s.phase==='won'||s.phase==='lost'){if(s.phase==='lost')$('actions').append(button('Retry same board','retry',null,'secondary'));$('actions').append(button('New board','new',null,'primary'));}
+ if(busy)document.querySelectorAll('button').forEach(b=>b.disabled=true);
+}
+async function act(action,value){if(busy)return;busy=true;render();$('error').style.display='none';try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,value})});const data=await r.json();if(!r.ok)throw Error(data.error);state=data;}catch(e){$('error').textContent=e.message;$('error').style.display='block';}finally{busy=false;render();}}
+document.addEventListener('keydown',e=>{if(state?.phase==='playing'&&!busy&&/^[1-5]$/.test(e.key)){e.preventDefault();act('color',Number(e.key)-1);}});
+fetch('/state').then(r=>r.json()).then(s=>{state=s;render();}).catch(e=>{$('error').textContent='Cannot reach local game server: '+e.message;$('error').style.display='block';});
+</script>
+</body>
+</html>
