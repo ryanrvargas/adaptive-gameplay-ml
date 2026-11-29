@@ -50,11 +50,12 @@ table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td{paddi
  </section>
  <section class="card"><h2>Session history</h2><p class="muted">Counters update as you play.</p><div class="history" id="history"></div>
   <div class="overline">Exact model inputs at prediction</div><table aria-label="Five pre-attempt model inputs"><tbody id="snapshot"></tbody></table>
-  <p class="footnote">The current attempt's outcome is never used to predict that attempt. Resets are not counted as losses. History stays in memory and clears when the server stops.</p>
+  <p class="footnote">The current attempt's outcome is never used to predict that attempt. Resets are not counted as losses. History clears when the server stops.</p>
+  <p class="footnote" id="log-status" aria-live="polite">Round log: checking…</p>
  </section>
 </aside>
 </main>
-<footer>Research prototype · No ads, rewards, purchases or external data collection.</footer>
+<footer>Research prototype · Local round logging only · No ads, rewards, purchases or external data collection.</footer>
 <script>
 const colors=['Blue','Teal','Gold','Pink','Purple'];
 const features=[['prior_starts','Starts'],['prior_wins','Wins'],['prior_failures','Losses'],['prior_resets','Resets'],['prior_retries','Retries']];
@@ -79,6 +80,7 @@ function render(){
    const cell=document.createElement('div');cell.className='stat';const b=document.createElement('b'),sp=document.createElement('span');b.textContent=s.history[key];sp.textContent=label;cell.append(b,sp);$('history').append(cell);
    const tr=document.createElement('tr'),td=document.createElement('td'),v=document.createElement('td');td.textContent=key;v.textContent=s.prediction_inputs[key];tr.append(td,v);$('snapshot').append(tr);
  });
+ $('log-status').textContent=s.logging_enabled?`Local round log: ${s.logged_rounds} saved this session.${s.failed_logs?` ${s.failed_logs} failed to save; check the terminal.`:''}`:'Local round logging disabled.';
  const messages={ready:['Choose your move limit','Start at the top-left. Select a new color to expand your region. Fill every tile before the move limit.'],playing:[`${owned.size} of 64 tiles covered`,s.mode==='practice'?'Practice mode. Change colors to grow your region.':'Standard mode. Change colors to grow your region.'],won:['Board cleared!','Nice. This win will be part of the next prediction.'],lost:['Out of moves','That loss is saved in this session. Retry the same board or try a new one.']};
  $('message-title').textContent=messages[s.phase][0];$('message-body').textContent=messages[s.phase][1];$('actions').replaceChildren();
  if(ready){for(const [mode,label] of [['standard','Standard'],['practice','Practice']]){const selected=s.suggested_mode===mode;const b=button(label,'start',mode,selected?'primary suggested':'secondary',`${s.move_limits[mode]} moves${selected?' · Suggested':''}`);$('actions').append(b);}}
