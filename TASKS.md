@@ -34,9 +34,10 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## P2 - Package the project
 
-- [ ] T12 - Pin the Python dependencies and verify the Docker workflow.
+- [x] T12a - Verify the clean-source Python workflow, reproduce both exact splits and E01/E05 validation metrics, add the training-only demo rebuild and reproducibility guide.
+- [ ] T12b - Build the updated Docker manual image and run the verification command on a machine with Docker. Optional separate AutoML/plot image checks.
 - [ ] T13 - Write the final report (five pages or less) and make the submission ZIP.
-- [ ] T14 - Check whether we need the HPC for longer model training and hyperparameter searches. If we do, test the cluster environment and run a small job first.
+- [x] T14 - Assess HPC need. All training and tuning fit within local CPU resources, so no HPC job was required.
 
 ## P3 - If we have time
 
@@ -50,4 +51,4 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## Next up
 
-T12/T13. Verify package reproducibility, then finish the research report and submission ZIP. Model training, evaluation and gameplay pilot are complete.
+T12b. Verify the Docker container on Ryan's laptop if Docker is available. The clean-source Python verification passed. Then T13: finish the research report and submission ZIP.
