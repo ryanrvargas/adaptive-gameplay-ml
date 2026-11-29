@@ -158,6 +158,27 @@ Compress-Archive -Path results/quickplay_automl/*.csv,results/quickplay_automl/e
 
 Upload the ZIP; leave the trained model directories and player data out of GitHub. E07 records any model skipped by AutoGluon so we don't misrepresent a partial run.
 
+### Quickplay final evaluation (E08)
+
+E07 completed with two families (LR and XGBoost); LightGBM was skipped in all five folds. The [E07 archive](docs/experiments/E07/) has the actual portfolio and scores. Tuned XGBoost led validation AP (0.7454), so we've selected it and frozen all model settings in the [E08 protocol](docs/experiments/E08/protocol.json). No test-based selection or tuning.
+
+Run once from the repo root in PowerShell, using both existing environments:
+
+```powershell
+git pull --ff-only
+.\.venv\Scripts\python.exe -m gameplay_ml.evaluate_quickplay manual data/raw/flood_it_extended.zip
+.\.venv-automl\Scripts\python.exe -m gameplay_ml.evaluate_quickplay automl data/raw/flood_it_extended.zip
+```
+
+After each command finishes, zip **only** its aggregate results:
+
+```powershell
+Compress-Archive -Path results/quickplay_final/manual/*.csv,results/quickplay_final/manual/experiment.json -DestinationPath results/quickplay_final_manual.zip
+Compress-Archive -Path results/quickplay_final/automl/*.csv,results/quickplay_final/automl/experiment.json -DestinationPath results/quickplay_final_automl.zip
+```
+
+Share both ZIPs. Do not upload the local model files or player data. The manual run saves a selected XGBoost model locally for the demo. If training hits an error, share the error and do not tune models against the test results.
+
 ## Keeping track of our work
 
 - [TASKS.md](TASKS.md) - What we need to do, by priority, and what's finished or blocked.
