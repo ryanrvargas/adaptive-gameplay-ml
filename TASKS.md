@@ -41,10 +41,11 @@ We will keep this file up to date as we work through the project. Start with the
 ## P3 - If we have time
 
 - [ ] T15 - Try an ensemble and compare it with the best individual model.
-- [ ] T16 - Build a small original puzzle game to demonstrate how predictions could be used.
+- [x] T16a - Build Color Shift, a local playable puzzle with frozen XGBoost inference, optional difficulty suggestion and tests.
+- [ ] T16b - Run the demo with the actual E08 saved model on Ryan's laptop; verify the browser and gameplay; capture a screenshot for the presentation/report.
 - [ ] T17 - Predict whether a player will make a purchase and their future spending if we have usable purchase data.
 - [ ] T18 - Estimate combined purchase and ad revenue if both monetary values are available.
 
 ## Next up
 
-T16. Build the small local gameplay demo with the frozen XGBoost model to show how a predicted loss could inform an optional difficulty suggestion. Then T12/T13: verify package reproducibility and finish the report.
+T16b. Run Color Shift locally and confirm the dashboard and gameplay. Then T12/T13: verify package reproducibility and finish the report.
