@@ -238,6 +238,10 @@ The absent-player group had higher loss prevalence and higher AP but lower ROC-A
 
 See [the figures and captions](figures/README.md), including tuning gains, validation versus final AP, and two subgroup confusion matrices. We generated them from the archived aggregates without new model fitting. The final test is now used; do not tune on it.
 
+## Color Shift - practical demo
+
+We made a small flood puzzle that uses the actual frozen E08 XGBoost classifier. At the beginning of a round, the model gets the previous five event counts and returns a recorded-loss score. The demo shows those inputs and suggests an easier mode (+6 moves) if the score is at least 0.5. The player chooses the mode; it doesn't force a change or use the current attempt's outcome in the prediction. Resets do not count as losses. The suggestion is a proof of concept and not a measured improvement. The custom game has different boards, rules and player behavior from Flood-It, so we can't claim E08's accuracy carries over to the game. No ads, purchases or actual revenue measurement. Details and tests are in [the demo notes](demo.md). The four synthetic tests passed; actual Windows browser smoke test is pending.
+
 ## Limitations and interpretation
 
 - The event sample is obfuscated, from 2018, and limited to one game. It is not necessarily representative of current games.
