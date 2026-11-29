@@ -242,6 +242,24 @@ See [the figures and captions](figures/README.md), including tuning gains, valid
 
 We made a small flood puzzle that uses the actual frozen E08 XGBoost classifier. At the beginning of a round, the model gets the previous five event counts and returns a recorded-loss score. The demo shows those inputs and suggests an easier mode (+6 moves) if the score is at least 0.5. The player chooses the mode; it doesn't force a change or use the current attempt's outcome in the prediction. Resets do not count as losses. The suggestion is a proof of concept and not a measured improvement. The custom game has different boards, rules and player behavior from Flood-It, so we can't claim E08's accuracy carries over to the game. No ads, purchases or actual revenue measurement. Details and tests are in [the demo notes](demo.md). Ryan reports playing about 15 rounds on Windows before per-round logging was enabled. We added local CSV logging for later testing: the score, pre-attempt inputs, choice, move limit/usage, timestamps, outcome and anonymous session/board IDs. Six tests passed. The initial rounds have no recoverable individual records. Any future logged single-player rounds are descriptive only, not causal evidence.
 
+## Logged gameplay pilot
+
+| Mode selected | Rounds | Wins | Losses | Win rate | Mean model loss score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard (12 moves) | 7 | 0 | 7 | 0% | 0.4434 |
+| Practice (18 moves) | 7 | 7 | 0 | 100% | 0.5176 |
+| Total | 14 | 7 | 7 | 50% | 0.4805 |
+
+The uploaded CSV contains 14 finished rounds (not the approximate 15 initially reported), all from one session and on 14 distinct boards. All 14 followed the model's recommended mode. No resets, retries, or abandoned rounds were recorded. All seven Practice wins used more than 12 moves (13–17), so that same sequence would have run out of moves under the Standard cap. Scores ranged from 0.3092 to 0.5378. All high-score rounds were played in Practice and won, while all low-score rounds were played in Standard and lost. This gives zero agreement if we mechanically label predictions using 0.5, but is not a model accuracy test: the displayed score determined the recommendation and the player accepted it, so the difficulty policy changed the observed outcome. The two groups are not randomized, use different boards and move limits, and come from one player with repeated attempts. We cannot conclude a causal improvement or calibration on Color Shift, nor infer ad or revenue outcomes.
+
+All 14 prediction scores reproduced within 1e-6 using only the original frozen E08 training data and settings. The raw CSV stays local; [the aggregate report](experiments/demo_pilot.json) is archived. To check a local CSV:
+
+```powershell
+python -m gameplay_ml.audit_demo_log results/gameplay_log.csv
+```
+
+Two synthetic audit tests passed. The game and its logging are verified on the laptop. This pilot is a functional demonstration, not an effectiveness study.
+
 ## Limitations and interpretation
 
 - The event sample is obfuscated, from 2018, and limited to one game. It is not necessarily representative of current games.
