@@ -2,6 +2,11 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Docker Desktop engine restored (T12b)
+
+- `docker desktop start --timeout 120` started Docker Desktop successfully. Client and Linux server both report Docker Engine 28.5.1; Desktop 4.48.0. WSL 2 is running, including docker-desktop. The startup blocker is resolved.
+- Next: build the manual image and check dependencies, tests and the archived data/validation reproduction inside it. Container verification is still pending the actual build/run output.
+
 ## 2026-11-28 - Docker Desktop startup blocker (T12b)
 
 - I pulled the latest code on Windows. `docker version` reported the installed Docker client (28.5.1), but the `desktop-linux` engine's named pipe was unavailable. No container build or verification ran yet.
