@@ -26,14 +26,20 @@ Keep `results/quickplay_final/manual/selected_model.joblib` and its `experiment.
 
 The five inputs are the exact ordered E08 features: prior starts, wins, failures, resets and retries. The game gives a concrete example of converting the frozen classifier's output into a transparent choice to reduce difficulty. The rule and move limits are illustrative, not learned or optimized. A new player begins with zero counts. We do not have evidence that the original Flood-It model is calibrated for this custom game or that the suggestion improves retention, outcomes, ad watching or revenue. The model was trained on matched attempts only; resets are separate.
 
-The server listens only on 127.0.0.1 and does not expose files or collect player data. Session history is in memory and clears when the server stops. No actual advertisements or monetization.
+The server listens only on 127.0.0.1 and does not expose files or upload gameplay records. Session history is in memory and clears when the server stops; the local CSV persists. No actual advertisements or monetization.
+
+## Local round logging
+
+The first ~15 rounds were played before logging was added and cannot be reconstructed. The updated demo writes one CSV row at the end of each started round to `results/gameplay_log.csv`. It records the model score, exact pre-attempt features, recommended and selected difficulty, whether we followed the suggestion, move budget and actual moves, board fingerprint, timestamps, duration and terminal outcome. The random session ID groups rounds in one server run; board IDs let us distinguish retries of the same board. Win/loss have binary labels, while reset/abandoned are unlabeled. Normal Ctrl+C logs an active abandoned round; a hard crash may leave it unrecorded. The dashboard shows saved/failed record counts. If the log is open and locked in another program, close it and check for terminal warnings.
+
+The CSV is ignored by Git. The server never uploads anything. Use `--no-log` to play without recording, or `--log-file results/another_session.csv` for a separate file. Restart the server to get fresh session counts. For the first logged smoke test, play about 10 rounds with both modes and include a reset and retry if possible. Stop the server normally and share only the CSV in the project chat if you want us to check it. Small, self-selected samples cannot demonstrate causal benefit; a controlled multi-player study would be a separate experiment.
 
 ## Verification
 
-Run the four demo unit tests:
+Run the six demo unit tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_demo.py" -v
 ```
 
-All four passed in the Linux baseline environment, including the synthetic saved-model fixture, loss/win/reset/retry logic and loopback HTTP checks. JavaScript syntax passed. A local headless browser smoke test was blocked by the missing Chromium executable in that environment. Actual browser and real saved-model smoke testing on my Windows laptop is still needed. The fixture tests are not gameplay research evidence.
+All six passed in the Linux baseline environment, including the synthetic saved-model fixture, loss/win/reset/retry logic, persistent round records, and loopback HTTP checks. JavaScript syntax passed. A local headless browser smoke test was blocked by the missing Chromium executable in that environment. I played about 15 rounds with the initial Windows demo. The updated logger still needs a real logged-session check. The fixture tests are not gameplay research evidence.
