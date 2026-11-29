@@ -2,6 +2,22 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - E06 finished on my laptop (T11a.5a.2)
+
+- Ran all 185 fits on my Windows laptop (Python 3.11.9). The original configurations reproduced E05 AP to four decimal places. All dependencies were already installed.
+- Checked the uploaded result ZIP against the frozen protocol. The source and training CSV hashes, folds, grids, settings, versions and seed all matched. Recalculated every mean/SD and best candidate from the 185 unique fold rows. All 37 candidates and comparison rows checked out. Saved aggregate metrics under `docs/experiments/E06/`. ZIP SHA-256: `b0db1f5577d55bd16eccefafe6e9ff752a3bc25c42400824d687073807d691ce`.
+- Total wall time: 559.6 seconds (9.3 min). Searches: LR 43.1 s, RF 453.6 s, XGBoost 54.0 s. No blocker or HPC needed.
+
+| Model | Original AP | Tuned AP ± SD | AP change | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XGBoost | 0.6977 | 0.7454 ± 0.0518 | +0.0477 | 0.8184 | 0.7392 | 0.6799 | 0.6492 | 0.6588 | 0.1688 |
+| Random Forest | 0.6214 | 0.7252 ± 0.0573 | +0.1037 | 0.8079 | 0.7272 | 0.6576 | 0.6606 | 0.6548 | 0.1748 |
+| Logistic Regression | 0.7059 | 0.7059 ± 0.0408 | +0.000003 | 0.7813 | 0.7248 | 0.6990 | 0.5405 | 0.5972 | 0.1948 |
+
+XGBoost moved into first place on mean validation AP, and Random Forest had the largest gain. Logistic Regression barely changed. XGBoost with just depth 2, 100 trees, learning rate 0.1 and min child weight 1 was the best setting. Random Forest used 100 trees with depth 10 and minimum leaf size 15. Logistic Regression used C=100, without class weighting; the gain was negligible. Limiting tree depth/leaf complexity appears useful on these folds. We cannot conclude that the differences generalize until final testing. Tuned XGBoost has lower recall at the fixed 0.5 threshold than its untuned version, even though AP and Brier improved. No final test results yet.
+
+- Next: a smaller three-model AutoGluon comparison (E07). We already ran AutoGluon on retention, but it needs a separate environment and my laptop had low-memory warnings there. Limit this quickplay portfolio to LR, LightGBM and XGBoost, keep memory guards on, and use the same outer folds with a purged inner holdout. Added the script and two synthetic tests; both passed in the pinned Linux AutoML environment, including the selected-model refit. Saved the E07 protocol before any real E07 fits. We'll run it on my laptop; if models skip, log that and decide whether the portfolio is viable. No test-set predictions.
+
 ## 2026-11-28 - E06 tuning setup for my laptop (T11a.5a)
 
 - Decided to keep training on my laptop for now instead of using the HPC. Made `gameplay_ml/tune_quickplay.py` with a smaller grid than the retention search. Random Forest took most of the E05 runtime, so we are limiting its search to six shallower settings plus the original one.
