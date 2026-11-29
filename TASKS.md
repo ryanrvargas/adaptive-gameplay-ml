@@ -27,8 +27,9 @@ We will keep this file up to date as we work through the project. Start with the
 - [x] T11a.5a.1 - Implement and freeze the laptop-friendly E06 tuning grid (37 candidates, 185 fits); verify the training split and tests.
 - [x] T11a.5a.2 - Run E06 on Ryan's Windows laptop, verify the aggregate result ZIP, and compare against E05. Best tuned AP: XGBoost 0.7454, RF 0.7252, LR 0.7059.
 - [x] T11a.5b.1 - Implement the bounded E07 AutoGluon portfolio and freeze inner splits; synthetic tests passed.
-- [ ] T11a.5b.2 - Run E07 on Ryan's laptop if memory permits, verify scores and record missing models if any.
-- [ ] T11a.5b.3 - Freeze final configurations and evaluate once on the held-out quickplay attempts, including seen/unseen-player results.
+- [x] T11a.5b.2 - Run E07 locally and verify scores. All five folds completed; LightGBM skipped in every fold. Effective two-family AutoGluon AP 0.7364.
+- [x] T11a.5b.3a - Freeze final E08 settings, select tuned XGBoost by validation AP, implement final overall and subgroup metrics, and verify synthetic tests and frozen split.
+- [ ] T11a.5b.3b - Run both E08 evaluations on Ryan's laptop and verify the result ZIPs. Do not select new settings from the holdout.
 
 ## P2 - Package the project
 
@@ -45,4 +46,4 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## Next up
 
-T11a.5b.2. Run E07 locally and share the aggregate ZIP. If memory guards block the run, review before proceeding to final testing.
+T11a.5b.3b. Run the frozen E08 final test once and share both aggregate ZIPs. Then make quickplay plots and finish the report.
