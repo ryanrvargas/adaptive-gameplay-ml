@@ -95,5 +95,5 @@ docker build --target plots -t adaptive-gameplay-ml:plots .
 docker run --rm adaptive-gameplay-ml:plots unittest discover -s tests -p "test_plot*.py" -v
 ```
 
-The actual container build and runtime checks have not been run yet: the Linux verification environment has no Docker/Podman/Apptainer runtime. The ordinary Python workflow and exact data preparation were checked independently from a clean copy of the GitHub source. We must verify on a machine with Docker before claiming the container itself ran.
+The manual image was successfully built on Windows Docker Desktop (4.48.0, Engine 28.5.1, WSL 2) in 115.6 seconds. Python 3.11.18 inside the container matched the pinned core versions. 28 tests passed, seven optional AutoGluon/plotting tests skipped, and the read-only mounted data verification reproduced both split hashes and all 20 E01 validation records (maximum metric difference 1.36e-9). No holdout predictions or existing result changes. See [the archived reproducibility report](experiments/reproducibility_check.json). The optional AutoGluon and plotting Docker targets remain untested; their separate Python environments passed the relevant tests.
 
