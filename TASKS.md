@@ -29,7 +29,8 @@ We will keep this file up to date as we work through the project. Start with the
 - [x] T11a.5b.1 - Implement the bounded E07 AutoGluon portfolio and freeze inner splits; synthetic tests passed.
 - [x] T11a.5b.2 - Run E07 locally and verify scores. All five folds completed; LightGBM skipped in every fold. Effective two-family AutoGluon AP 0.7364.
 - [x] T11a.5b.3a - Freeze final E08 settings, select tuned XGBoost by validation AP, implement final overall and subgroup metrics, and verify synthetic tests and frozen split.
-- [ ] T11a.5b.3b - Run both E08 evaluations on Ryan's laptop and verify the result ZIPs. Do not select new settings from the holdout.
+- [x] T11a.5b.3b - Run both E08 evaluations on Ryan's laptop and verify the result ZIPs. Tuned XGBoost leads with test AP 0.7012; settings remain frozen.
+- [x] T11a.6 - Generate quickplay paper figures, subgroup confusion matrices and captions from E05–E08 aggregate results.
 
 ## P2 - Package the project
 
@@ -46,4 +47,4 @@ We will keep this file up to date as we work through the project. Start with the
 
 ## Next up
 
-T11a.5b.3b. Run the frozen E08 final test once and share both aggregate ZIPs. Then make quickplay plots and finish the report.
+T16. Build the small local gameplay demo with the frozen XGBoost model to show how a predicted loss could inform an optional difficulty suggestion. Then T12/T13: verify package reproducibility and finish the report.
