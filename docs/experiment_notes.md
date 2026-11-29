@@ -205,7 +205,38 @@ E07 used the same outer folds and the earlier inner split with a one-hour purge.
 
 E08: choose tuned XGBoost based on validation AP before opening the final test. Freeze the dummy, untuned and tuned LR/RF/XGBoost and the effective two-family AutoGluon settings. Refit the manual models on all 176,375 earlier attempts. AutoGluon uses 141,048 inner fit rows, 35,275 inner tuning rows and excludes 52 gap rows; its selected component refits use 176,323 rows. Test prediction once for each model, threshold 0.5, with overall and subgroup metrics (36,079 attempts from players seen in training and 8,030 from players absent in training), plus confusion matrix counts. Both groups include wins and losses. Do not use any test result to change the selected model or threshold.
 
-The exact settings, input hashes, group counts and package versions are in [the E08 protocol](experiments/E08/protocol.json). Synthetic tests passed and real data hashes and group counts were verified. Final metrics pending.
+The exact settings, input hashes, group counts and package versions are in [the E08 protocol](experiments/E08/protocol.json). Synthetic tests passed and real data hashes and group counts were verified. Final metrics are recorded below.
+
+## E08 - Final holdout results
+
+Both final evaluations are complete. We held the selected settings fixed. The later test contains 44,109 matched attempts from 2,940 players (26,878 wins, 17,231 losses). The manual models trained on 176,375 rows; AutoGluon refitted its selected component using 176,323 rows. Both result ZIPs passed verification and are archived in [E08](experiments/E08/).
+
+| Model | Test AP | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dummy | 0.3906 | 0.5000 | 0.6094 | 0.0000 | 0.0000 | 0.0000 | 0.2389 |
+| Logistic Regression (untuned) | 0.6556 | 0.7557 | 0.6810 | 0.7136 | 0.3065 | 0.4288 | 0.2105 |
+| Logistic Regression (tuned) | 0.6556 | 0.7557 | 0.6811 | 0.7138 | 0.3067 | 0.4290 | 0.2105 |
+| Random Forest (untuned) | 0.6261 | 0.7348 | 0.6876 | 0.6048 | 0.5781 | 0.5911 | 0.2037 |
+| Random Forest (tuned) | 0.6909 | 0.7835 | 0.7181 | 0.6606 | 0.5726 | 0.6135 | 0.1832 |
+| XGBoost (untuned) | 0.6860 | 0.7814 | 0.7096 | 0.6537 | 0.5455 | 0.5947 | 0.1840 |
+| XGBoost (tuned; validation-selected) | 0.7012 | 0.7968 | 0.7244 | 0.6623 | 0.6009 | 0.6301 | 0.1780 |
+| AutoGluon (two families) | 0.6889 | 0.7887 | 0.7238 | 0.6938 | 0.5246 | 0.5974 | 0.1880 |
+
+The tuned XGBoost we picked before testing ranked first in test AP, ROC-AUC, accuracy, F1 and Brier score. It beat the dummy AP by 0.3105. Tuning improved test AP for Random Forest (+0.0648) and XGBoost (+0.0151); LR was effectively unchanged. At 0.5, XGBoost correctly predicted 10,354 losses and 21,598 wins; it missed 6,877 losses and incorrectly flagged 5,280 wins as losses. This is useful predictive signal, not a perfect difficulty decision. Test AP was lower than validation for all four tuned/AutoML procedures; temporal shifts and selection on validation are possible reasons, not proven causes. AutoGluon trained both frozen families in E08 but its chosen refit ensemble only contained LinearModel; the inner gap removed 52 rows.
+
+### Seen versus absent players
+
+| Tuned XGBoost group | Attempts | Loss rate | AP | ROC-AUC | Accuracy | Recall | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 44,109 | 39.1% | 0.7012 | 0.7968 | 72.44% | 60.09% | 0.1780 |
+| Seen in training | 36,079 | 37.4% | 0.6963 | 0.8049 | 73.75% | 57.28% | 0.1729 |
+| Absent from training | 8,030 | 46.4% | 0.7074 | 0.7452 | 66.55% | 70.28% | 0.2013 |
+
+The absent-player group had higher loss prevalence and higher AP but lower ROC-AUC, accuracy and worse Brier score than the seen-player group. AP depends on class prevalence, so the higher raw AP does not mean the model generalizes better to absent players. At threshold 0.5, it identifies a higher proportion of losses in that group but also incorrectly predicts losses for 36.7% of wins versus 16.4% for seen players. The groups are defined by the presence of player IDs in training, not by game-install status. Repeated attempts mean metrics are attempt-weighted, not independent-player evidence.
+
+## Quickplay figures for the paper
+
+See [the figures and captions](figures/README.md), including tuning gains, validation versus final AP, and two subgroup confusion matrices. We generated them from the archived aggregates without new model fitting. The final test is now used; do not tune on it.
 
 ## Limitations and interpretation
 
