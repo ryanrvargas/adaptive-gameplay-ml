@@ -33,7 +33,7 @@ def frame(rows):
     return pd.DataFrame(rows, columns=[*LEVEL_FEATURES, TARGET])
 
 
-def fit_automl(rows, path):
+def fit_automl(rows, path, portfolio=PORTFOLIO, expected_models=EXPECTED_MODELS):
     # The inner holdout is the last 20% of the earlier outer training rows.
     # The outer validation rows must never be passed to fit or refit.
     fit, gap, tune = split_attempts(rows)
@@ -43,13 +43,13 @@ def fit_automl(rows, path):
                                  path=str(path), verbosity=2)
     began = perf_counter()
     with threadpool_limits(limits=1):
-        predictor.fit(train_data=frame(fit), tuning_data=frame(tune), hyperparameters=PORTFOLIO,
+        predictor.fit(train_data=frame(fit), tuning_data=frame(tune), hyperparameters=portfolio,
                       num_bag_folds=0, num_stack_levels=0, dynamic_stacking=False,
                       fit_weighted_ensemble=True, calibrate_decision_threshold=False,
                       num_cpus=1, num_gpus=0)
         selected = predictor.model_best
-        base_names = set(predictor.model_names()) & EXPECTED_MODELS
-        missing = sorted(EXPECTED_MODELS - base_names)
+        base_names = set(predictor.model_names()) & expected_models
+        missing = sorted(expected_models - base_names)
         if missing:
             print(f'AutoGluon skipped portfolio models: {missing}', flush=True)
         if len(base_names) < 2:
