@@ -2,6 +2,22 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - E07 AutoGluon and final model setup (T11a.5b)
+
+- E07 used the same outer folds and the earlier inner split with a one-hour purge. All five folds finished in 13.3 seconds on Windows. LightGBM was skipped each time, so only LR and XGBoost actually trained; the aggregate export does not establish the cause of the skip. The inner weighted ensemble selected just LR for the first three refits and both families for the last two. We verified the inner/refit counts, exact fold scores, package versions, hashes and summary arithmetic. The effective two-family AutoGluon method had mean AP 0.7364 (SD 0.0577), slightly behind tuned XGBoost (0.7454). We will not call this a full three-family experiment or try to fix it by changing selection after seeing test outcomes.
+- Archived the aggregate ZIP results under `docs/experiments/E07/`. ZIP SHA-256: `bf07beb2bb25897928b5caa7d609aa9e4ad35bc9c55e83940c5813eb19ec1c6f`. The test was not used.
+
+| Model (validation) | Mean AP ± SD | ROC-AUC | Accuracy | Recall | F1 | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| XGBoost (tuned) | 0.7454 ± 0.0518 | 0.8184 | 0.7392 | 0.6492 | 0.6588 | 0.1688 |
+| AutoGluon (two families) | 0.7364 ± 0.0577 | 0.8115 | 0.7333 | 0.5653 | 0.6116 | 0.1805 |
+| Random Forest (tuned) | 0.7252 ± 0.0573 | 0.8079 | 0.7272 | 0.6606 | 0.6548 | 0.1748 |
+| Logistic Regression (tuned) | 0.7059 ± 0.0408 | 0.7813 | 0.7248 | 0.5405 | 0.5972 | 0.1948 |
+
+- E08: choose tuned XGBoost based on validation AP before opening the final test. Freeze the dummy, untuned and tuned LR/RF/XGBoost and the effective two-family AutoGluon settings. Refit the manual models on all 176,375 earlier attempts. AutoGluon uses 141,048 inner fit rows, 35,275 inner tuning rows and excludes 52 gap rows; its selected component refits use 176,323 rows. Test prediction once for each model, threshold 0.5, with overall and subgroup metrics (36,079 attempts from players seen in training and 8,030 from players absent in training), plus confusion matrix counts. Both groups include wins and losses. Do not use any test result to change the selected model or threshold.
+- Added `evaluate_quickplay.py` and synthetic tests for group counts, confusion matrices, and the reduced AutoGluon portfolio. Both tests passed in the AutoML environment; the manual environment passed the metrics test and skipped the AutoML-specific test as expected. Saved E08 protocol before final evaluation and checked the original ZIP/split hashes and subgroup counts without fitting or scoring anything. No new test metrics yet.
+- Next: run the two final evaluation commands on my laptop and upload only the result ZIPs. No HPC.
+
 ## 2026-11-28 - E06 finished on my laptop (T11a.5a.2)
 
 - Ran all 185 fits on my Windows laptop (Python 3.11.9). The original configurations reproduced E05 AP to four decimal places. All dependencies were already installed.
