@@ -34,6 +34,24 @@ The first ~15 rounds were played before logging was added and cannot be reconstr
 
 The CSV is ignored by Git. The server never uploads anything. Use `--no-log` to play without recording, or `--log-file results/another_session.csv` for a separate file. Restart the server to get fresh session counts. For the first logged smoke test, play about 10 rounds with both modes and include a reset and retry if possible. Stop the server normally and share only the CSV in the project chat if you want us to check it. Small, self-selected samples cannot demonstrate causal benefit; a controlled multi-player study would be a separate experiment.
 
+## Logged gameplay pilot
+
+| Mode selected | Rounds | Wins | Losses | Win rate | Mean model loss score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard (12 moves) | 7 | 0 | 7 | 0% | 0.4434 |
+| Practice (18 moves) | 7 | 7 | 0 | 100% | 0.5176 |
+| Total | 14 | 7 | 7 | 50% | 0.4805 |
+
+The uploaded CSV contains 14 finished rounds (not the approximate 15 initially reported), all from one session and on 14 distinct boards. All 14 followed the model's recommended mode. No resets, retries, or abandoned rounds were recorded. All seven Practice wins used more than 12 moves (13–17), so that same sequence would have run out of moves under the Standard cap. Scores ranged from 0.3092 to 0.5378. All high-score rounds were played in Practice and won, while all low-score rounds were played in Standard and lost. This gives zero agreement if we mechanically label predictions using 0.5, but is not a model accuracy test: the displayed score determined the recommendation and the player accepted it, so the difficulty policy changed the observed outcome. The two groups are not randomized, use different boards and move limits, and come from one player with repeated attempts. We cannot conclude a causal improvement or calibration on Color Shift, nor infer ad or revenue outcomes.
+
+All 14 prediction scores reproduced within 1e-6 using only the original frozen E08 training data and settings. The raw CSV stays local; [the aggregate report](experiments/demo_pilot.json) is archived. To check a local CSV:
+
+```powershell
+python -m gameplay_ml.audit_demo_log results/gameplay_log.csv
+```
+
+Two synthetic audit tests passed. The game and its logging are verified on the laptop. This pilot is a functional demonstration, not an effectiveness study.
+
 ## Verification
 
 Run the six demo unit tests:
@@ -42,4 +60,4 @@ Run the six demo unit tests:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_demo.py" -v
 ```
 
-All six passed in the Linux baseline environment, including the synthetic saved-model fixture, loss/win/reset/retry logic, persistent round records, and loopback HTTP checks. JavaScript syntax passed. A local headless browser smoke test was blocked by the missing Chromium executable in that environment. I played about 15 rounds with the initial Windows demo. The updated logger still needs a real logged-session check. The fixture tests are not gameplay research evidence.
+All six passed in the Linux baseline environment, including the synthetic saved-model fixture, loss/win/reset/retry logic, persistent round records, and loopback HTTP checks. JavaScript syntax passed. A local headless browser smoke test was blocked by the missing Chromium executable in that environment. I played about 15 rounds with the initial Windows demo. The updated logger is verified using the uploaded 14-round pilot. The fixture tests are not gameplay research evidence.
