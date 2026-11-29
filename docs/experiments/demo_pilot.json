@@ -1,0 +1,49 @@
+{
+  "file_sha256": "6049cf0c913c8d1b5689c6e60f3ef26f4ab33991caa4c23000c75f498e895bb7",
+  "records": 14,
+  "sessions": 1,
+  "unique_boards": 14,
+  "outcomes": {
+    "win": 7,
+    "loss": 7,
+    "reset": 0,
+    "abandoned": 0
+  },
+  "completed": 14,
+  "followed_recommendation": 14,
+  "recommendations": {
+    "standard": 7,
+    "practice": 7
+  },
+  "by_selected_mode": {
+    "standard": {
+      "completed": 7,
+      "wins": 0,
+      "losses": 7,
+      "win_rate": 0,
+      "mean_loss_score": 0.4434048022542681
+    },
+    "practice": {
+      "completed": 7,
+      "wins": 7,
+      "losses": 0,
+      "win_rate": 1,
+      "mean_loss_score": 0.5176489949226379
+    }
+  },
+  "practice_wins_over_standard_budget": 7,
+  "observed_loss_rate": 0.5,
+  "mean_loss_score": 0.48052689858845304,
+  "score_min": 0.3091790974140167,
+  "score_max": 0.5377897024154663,
+  "threshold_agreements": 0,
+  "duration_seconds": 574.157,
+  "interpretation": "Single-player/session pilot, self-selected mode; not a holdout or a causal evaluation.",
+  "score_verification": {
+    "training_rows": 176375,
+    "scores_checked": 14,
+    "max_absolute_score_difference": 5.960464477539063e-8,
+    "matches_within_1e_6": true,
+    "test_used": false
+  }
+}
