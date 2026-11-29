@@ -15,7 +15,7 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Train quickplay baseline models on the five validation folds (E05)
 - [x] Tune and evaluate the quickplay loss model (E06–E08)
 - [ ] Containerize the project and write the final report
-- [x] Build Color Shift puzzle-game demo (initial laptop smoke test done; persistent logging check pending)
+- [x] Build and verify Color Shift demo and logged gameplay pilot
 - [ ] Optional: extend to purchase probability and future spending
 
 ## Getting started
@@ -199,7 +199,7 @@ git pull --ff-only
 .\.venv\Scripts\python.exe -m gameplay_ml.demo
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to stop. Keep the original E08 `results/quickplay_final/manual/selected_model.joblib` and `experiment.json` on your laptop; don't upload them to Git. The demo is local, does not access the training/test player data, and needs no new training. It now appends completed rounds to `results/gameplay_log.csv` (ignored by Git). Stop the server with Ctrl+C to finish an active round as abandoned. [How to play and verification notes](docs/demo.md).
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to stop. Keep the original E08 `results/quickplay_final/manual/selected_model.joblib` and `experiment.json` on your laptop; don't upload them to Git. The demo is local, does not access the training/test player data, and needs no new training. It now appends completed rounds to `results/gameplay_log.csv` (ignored by Git). Stop the server with Ctrl+C to finish an active round as abandoned. The 14-round logged pilot is verified; `python -m gameplay_ml.audit_demo_log results/gameplay_log.csv` prints aggregate results. See [the pilot summary](docs/experiments/demo_pilot.json). [How to play and verification notes](docs/demo.md).
 
 ## Keeping track of our work
 
