@@ -2,6 +2,14 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Color Shift gameplay demo (T16)
+
+- Made a small original flood puzzle so we can demonstrate what the quickplay model could do in a game. Added `gameplay_ml/demo.py`, `demo.html` and `tests/test_demo.py`. It loads our own E08 selected XGBoost model from the manual results folder. It checks the saved metadata and settings and uses the same five pre-attempt inputs. No training or test CSVs are read and no new models are fitted for the demo.
+- The game uses an 8x8 board and five colors. Standard gives 12 moves, Practice gives 18. We show the loss score and the five counts used at the time of prediction. If the score is at least 0.5, suggest Practice, but let the player choose. This is an illustrative rule, not an optimized difficulty policy. No ads or monetization.
+- Counts update only when starting/completing/resetting/retrying an attempt; resets don't count as losses. The move limit stays fixed during an attempt. The server is local only, with session history in memory and no logging or data upload.
+- Four demo tests passed, including synthetic saved-model inference, a win on the final move, loss/retry/reset bookkeeping, choice override and loopback HTTP. JavaScript syntax checked. Tried the headless browser smoke test, but the Chromium executable is missing in this environment. Actual browser testing with my Windows E08 model is still pending. No extra library or dependency changes.
+- Next: run the demo on my laptop and verify playing a board, resetting/retrying and the prediction dashboard. Then finish reproducibility and the five-page report. See `docs/demo.md`.
+
 ## 2026-11-28 - E08 final quickplay evaluation and plots completed (T11a.5b.3b)
 
 - I ran both final evaluation commands locally on Windows/Python 3.11.9. Manual took 93.8 seconds and AutoGluon took 14.1 seconds. Both trained frozen settings and evaluated the same 44,109 later matched attempts. No HPC needed.
