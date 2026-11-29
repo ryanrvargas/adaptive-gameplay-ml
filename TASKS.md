@@ -44,10 +44,10 @@ We will keep this file up to date as we work through the project. Start with the
 - [x] T16a - Build Color Shift, a local playable puzzle with frozen XGBoost inference, optional difficulty suggestion and tests.
 - [x] T16b - Initial gameplay smoke test on Ryan's laptop: Ryan reports about 15 rounds played; old version did not save per-round data.
 - [x] T16c.1 - Add local persistent round CSV logging and test all outcome types, session appending and prediction snapshots.
-- [ ] T16c.2 - Play ~10 logged rounds on the updated demo, share the CSV for a descriptive check, and optionally capture one screenshot.
+- [x] T16c.2 - Verify the 14 logged rounds and independently reproduce the prediction scores. Archive aggregate pilot results only.
 - [ ] T17 - Predict whether a player will make a purchase and their future spending if we have usable purchase data.
 - [ ] T18 - Estimate combined purchase and ad revenue if both monetary values are available.
 
 ## Next up
 
-T16c.2. Run the updated demo on Ryan's laptop and verify the local gameplay log. Then T12/T13: verify package reproducibility and finish the report.
+T12/T13. Verify package reproducibility, then finish the research report and submission ZIP. Model training, evaluation and gameplay pilot are complete.
