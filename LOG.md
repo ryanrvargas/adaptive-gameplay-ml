@@ -2,6 +2,22 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-28 - Logged gameplay pilot completed (T16c.2)
+
+- I uploaded the actual local gameplay CSV. The audit found 14 completed rounds from one session, all 14 distinct boards. All timestamps, feature snapshots, recommendation/choice, move counts and outcome labels are consistent. Raw session/board IDs and individual records are left out of GitHub.
+- Added `gameplay_ml/audit_demo_log.py` and two tests. The aggregate report is saved in `docs/experiments/demo_pilot.json`. SHA-256 of the input CSV: `6049cf0c913c8d1b5689c6e60f3ef26f4ab33991caa4c23000c75f498e895bb7`.
+- Independently reproduced the frozen E08 selected classifier from the exact hashed 176,375-row training split and fixed package versions/settings, without opening test.csv. All 14 logged model scores matched within 1e-6 (maximum absolute difference 5.96e-8). This checks the live model/feature integration, not another holdout or new model selection. No new model saved.
+
+| Mode selected | Rounds | Wins | Losses | Win rate | Mean model loss score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard (12 moves) | 7 | 0 | 7 | 0% | 0.4434 |
+| Practice (18 moves) | 7 | 7 | 0 | 100% | 0.5176 |
+| Total | 14 | 7 | 7 | 50% | 0.4805 |
+
+The uploaded CSV contains 14 finished rounds (not the approximate 15 initially reported), all from one session and on 14 distinct boards. All 14 followed the model's recommended mode. No resets, retries, or abandoned rounds were recorded. All seven Practice wins used more than 12 moves (13–17), so that same sequence would have run out of moves under the Standard cap. Scores ranged from 0.3092 to 0.5378. All high-score rounds were played in Practice and won, while all low-score rounds were played in Standard and lost. This gives zero agreement if we mechanically label predictions using 0.5, but is not a model accuracy test: the displayed score determined the recommendation and the player accepted it, so the difficulty policy changed the observed outcome. The two groups are not randomized, use different boards and move limits, and come from one player with repeated attempts. We cannot conclude a causal improvement or calibration on Color Shift, nor infer ad or revenue outcomes.
+
+- The demo/pilot is complete for our class project. Next: reproducibility and submission/report. No further rounds needed unless we design a separate controlled experiment.
+
 ## 2026-11-28 - First gameplay test and persistent logging (T16b/T16c)
 
 - I played about 15 rounds on my laptop with the actual game. The game runs, but the first version only kept in-memory counters; individual round records are not available. Do not invent results or treat the reported 15 rounds as a measured dataset.
