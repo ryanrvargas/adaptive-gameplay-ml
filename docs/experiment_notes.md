@@ -170,9 +170,25 @@ LR has the highest observed mean AP, about 0.3051 above the dummy loss-rate base
 
 The 20 fits took 69.6 seconds overall; RF dominated training time. A parallel RF search could benefit from the HPC, but we should measure it and use the same settings in any comparison.
 
-## E06 - Hyperparameter search (planned)
+## E06 - Hyperparameter search
 
-We decided to use my laptop instead of the HPC for now. The protocol is saved in [E06](experiments/E06/protocol.json) before we start the search. We have 37 configurations: 12 LR, seven RF and 18 XGBoost, with 185 fits using the same five folds, seed 42, one CPU thread and matching library versions. Limit Random Forest to the original setting and six shallow settings because it was the slowest in E05. The original configuration is included in each grid so we can measure tuning gains on Windows without confusing platform differences with improvements. The final test remains unused. No results yet.
+We decided to use my laptop instead of the HPC for now. The protocol is saved in [E06](experiments/E06/protocol.json) before we start the search. We have 37 configurations: 12 LR, seven RF and 18 XGBoost, with 185 fits using the same five folds, seed 42, one CPU thread and matching library versions. Limit Random Forest to the original setting and six shallow settings because it was the slowest in E05. The original configuration is included in each grid so we can measure tuning gains on Windows without confusing platform differences with improvements. The final test remains unused. The Windows run reproduced E05 to four decimals, completed all 185 fits and passed verification.
+
+## E06 - Results from Windows
+
+| Model | Original AP | Tuned AP ± SD | AP change | ROC-AUC | Accuracy | Precision | Recall | F1 | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XGBoost | 0.6977 | 0.7454 ± 0.0518 | +0.0477 | 0.8184 | 0.7392 | 0.6799 | 0.6492 | 0.6588 | 0.1688 |
+| Random Forest | 0.6214 | 0.7252 ± 0.0573 | +0.1037 | 0.8079 | 0.7272 | 0.6576 | 0.6606 | 0.6548 | 0.1748 |
+| Logistic Regression | 0.7059 | 0.7059 ± 0.0408 | +0.000003 | 0.7813 | 0.7248 | 0.6990 | 0.5405 | 0.5972 | 0.1948 |
+
+XGBoost moved into first place on mean validation AP, and Random Forest had the largest gain. Logistic Regression barely changed. XGBoost with just depth 2, 100 trees, learning rate 0.1 and min child weight 1 was the best setting. Random Forest used 100 trees with depth 10 and minimum leaf size 15. Logistic Regression used C=100, without class weighting; the gain was negligible. Limiting tree depth/leaf complexity appears useful on these folds. We cannot conclude that the differences generalize until final testing. Tuned XGBoost has lower recall at the fixed 0.5 threshold than its untuned version, even though AP and Brier improved. No final test results yet.
+
+The Windows run took 559.6 seconds. Search time was 43.1 s for LR, 453.6 s for RF and 54.0 s for XGBoost. No HPC required. The exact candidate and fold scores are in [E06](experiments/E06/).
+
+## E07 - Smaller AutoGluon comparison (before running)
+
+Same five outer folds and loss AP metric. Use an independent fixed portfolio: LR, LightGBM (100 boost rounds), XGBoost (100 trees, depth 3, learning rate 0.1). For each outer fold, the last approximately 20% of outer training is the inner tuning block, with a one-hour purge. AutoGluon selects/weights models on inner tuning only, then refits its selected model or ensemble components on the inner fit and tune rows (not the gap). There is no bagging, stacking or GPU; memory guards stay on. Record actual trained families and stop if fewer than two train. If some are missing, don't present it as a complete three-family comparison. Manual models use all outer training rows; AutoGluon uses fewer rows because of the inner purge. See [E07 protocol](experiments/E07/protocol.json). Two tests passed using synthetic data only. Actual E07 results pending.
 
 ## Limitations and interpretation
 
