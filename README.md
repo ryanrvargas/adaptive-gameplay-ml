@@ -14,13 +14,15 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Audit extended quickplay and future reward labels
 - [x] Train quickplay baseline models on the five validation folds (E05)
 - [x] Tune and evaluate the quickplay loss model (E06–E08)
-- [ ] Containerize the project and write the final report
+- [x] Verify the Python reproducibility workflow from a clean source copy
+- [ ] Verify the Docker build/runtime on a machine with Docker
+- [ ] Write the final report
 - [x] Build and verify Color Shift demo and logged gameplay pilot
 - [ ] Optional: extend to purchase probability and future spending
 
 ## Getting started
 
-We are starting with Python 3.11. The first script uses the standard Python library. We will choose and pin the versions of the ML libraries once we know what we are working with.
+Use Python 3.11 and the pinned environments. [Reproduce the project](docs/reproducibility.md) provides the exact input hashes, fresh environment commands, verification script, Docker targets and training-only demo rebuild instructions. The original export ZIPs must be available locally for exact experiment reproduction.
 
 The easiest way to get the data is to use [the Colab export notebook](notebooks/flood_it_export.ipynb). It runs the four initial SQL queries and gives us a ZIP of the CSVs and query details. See the data audit instructions for the Google Cloud setup.
 
@@ -35,8 +37,8 @@ python -m gameplay_ml.audit data/raw/events.csv
 Or use Docker:
 
 ```sh
-docker build -t adaptive-gameplay-ml .
-docker run --rm -v "$(pwd)/data:/app/data:ro" adaptive-gameplay-ml data/raw/events.csv
+docker build --target manual -t adaptive-gameplay-ml:manual .
+docker run --rm -v "$(pwd)/data:/app/data:ro" adaptive-gameplay-ml:manual gameplay_ml.audit data/raw/events.csv
 ```
 
 To prepare the retention data from the exported ZIP, run:
@@ -202,6 +204,8 @@ git pull --ff-only
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to stop. Keep the original E08 `results/quickplay_final/manual/selected_model.joblib` and `experiment.json` on your laptop; don't upload them to Git. The demo is local, does not access the training/test player data, and needs no new training. It now appends completed rounds to `results/gameplay_log.csv` (ignored by Git). Stop the server with Ctrl+C to finish an active round as abandoned. The 14-round logged pilot is verified; `python -m gameplay_ml.audit_demo_log results/gameplay_log.csv` prints aggregate results. See [the pilot summary](docs/experiments/demo_pilot.json). [How to play and verification notes](docs/demo.md).
 
 ## Keeping track of our work
+
+- [Reproducibility guide](docs/reproducibility.md) - How to rebuild the data, repeat validation and run the container checks without reusing the holdout for selection.
 
 - [TASKS.md](TASKS.md) - What we need to do, by priority, and what's finished or blocked.
 - [LOG.md](LOG.md) - What we worked on, problems we ran into and how we handled them.
