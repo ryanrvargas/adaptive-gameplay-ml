@@ -1,5 +1,5 @@
 {
-  "status": "python_workflow_passed_container_runtime_pending",
+  "status": "python_and_manual_docker_workflows_passed",
   "source_snapshot_commit": "c16906c7dd6d13c36e3103b91c82041d8e40046e",
   "source_files": 104,
   "byte_identical_files": 92,
@@ -13,7 +13,7 @@
     "threadpoolctl": "3.8.0",
     "joblib": "1.5.3"
   },
-  "note": "Clean source copy using existing verified virtual environments; new joblib pin 1.6.0 matches the previous Windows run. A fresh Docker install has not been tested.",
+  "note": "Clean source copy tested with existing verified Linux environments; the fresh manual Docker build used the pinned dependencies, including joblib 1.6.0. Optional separate Docker images remain untested.",
   "pip_check": {
     "manual": "passed",
     "automl": "passed"
@@ -115,7 +115,100 @@
   "holdout_predictions_generated": false,
   "existing_results_overwritten": false,
   "docker": {
-    "status": "not_run",
-    "reason": "No Docker, Podman, or Apptainer runtime available."
+    "status": "passed",
+    "target": "manual",
+    "desktop_version": "4.48.0",
+    "engine_version": "28.5.1",
+    "build_seconds": 115.6,
+    "base_image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+    "image_manifest_list_sha256": "e7b8d3a7fc462d550ed7fd6890f215dd729c793011a73a96b7bbda6de5bab3f6",
+    "terminal_log_sha256": "c6f9292e4cb1e133662e6ccc32894dee5648cf0037ad68d30571828252f8b853",
+    "build_pip_check": "passed",
+    "automated_tests": {
+      "total": 35,
+      "passed": 28,
+      "skipped": 7,
+      "failed": 0,
+      "seconds": 1.246,
+      "skip_reason": "Optional AutoGluon and plotting dependencies intentionally absent in manual image."
+    },
+    "verification": {
+      "status": "passed",
+      "python": "3.11.18",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "packages": {
+        "numpy": "2.2.6",
+        "scipy": "1.17.1",
+        "scikit-learn": "1.7.2",
+        "xgboost": "3.0.5",
+        "threadpoolctl": "3.8.0",
+        "joblib": "1.6.0"
+      },
+      "splits": {
+        "retention": {
+          "source_sha256": "474e7ed636a5891ace36645fe5d5bc6b593be47b8f3abaef26ef9eee7ed67c79",
+          "train_csv_sha256": "ccd6f1c36d6efcea5e082f95a992d15233734745581ba90d13cfe92fdc616ec9",
+          "test_csv_sha256": "621a63b527bd935b9de9dbdfb960198a6a36ffd1504c153b67afa5deafee2973",
+          "train": {
+            "players": 2795,
+            "returned": 818,
+            "did_not_return": 1977
+          },
+          "gap": {
+            "players": 362,
+            "returned": 81,
+            "did_not_return": 281
+          },
+          "test": {
+            "players": 790,
+            "returned": 177,
+            "did_not_return": 613
+          },
+          "fold_count": 5
+        },
+        "quickplay": {
+          "source_sha256": "f199c364b41bd07130933624e35c39a825e586d74aafc547840b67ad4a9fda8a",
+          "train_csv_sha256": "a7fd24f94e52ec73a719dcfee69005595447c68e90f235fcd7e7a8f94251ef2f",
+          "test_csv_sha256": "eb12d5a1a618b072998f9622f0b1237cf4ab9295143b5f4fab8ba862bf67c064",
+          "train": {
+            "rows": 176375,
+            "unique_players": 6240,
+            "wins": 102375,
+            "losses": 74000
+          },
+          "gap": {
+            "rows": 61,
+            "unique_players": 20,
+            "wins": 40,
+            "losses": 21
+          },
+          "test": {
+            "rows": 44109,
+            "unique_players": 2940,
+            "wins": 26878,
+            "losses": 17231
+          },
+          "fold_count": 5
+        }
+      },
+      "validation_reproduction": {
+        "E01": {
+          "fold_records": 20,
+          "max_absolute_metric_differences": {
+            "average_precision": 0,
+            "roc_auc": 0,
+            "accuracy": 0,
+            "balanced_accuracy": 0,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "brier_score": 1.3566707757206586e-9
+          }
+        }
+      },
+      "holdout_predictions_generated": false,
+      "existing_results_overwritten": false
+    },
+    "optional_automl_and_plots_images": "not_built_or_tested"
   }
 }
