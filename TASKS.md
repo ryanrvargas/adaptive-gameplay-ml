@@ -46,9 +46,11 @@ We will keep this file up to date as we work through the project. Start with the
 - [x] T16b - Initial gameplay smoke test on Ryan's laptop: Ryan reports about 15 rounds played; old version did not save per-round data.
 - [x] T16c.1 - Add local persistent round CSV logging and test all outcome types, session appending and prediction snapshots.
 - [x] T16c.2 - Verify the 14 logged rounds and independently reproduce the prediction scores. Archive aggregate pilot results only.
+- [x] T16d - Expand the demo before the paper: frozen retention model, optional difficulty, simulated extra moves and bonus points, explicit offer-choice logs and tests. Both training-only rebuilds and the HTTP smoke test passed.
+- [ ] T16e - Run the expanded game on Ryan's laptop. Verify both scores, accept/decline and claim rewards, audit the new log files, then proceed to T13.
 - [ ] T17 - Predict whether a player will make a purchase and their future spending if we have usable purchase data.
 - [ ] T18 - Estimate combined purchase and ad revenue if both monetary values are available.
 
 ## Next up
 
-T13. Finish the research report (five pages or less) and submission ZIP. Python and manual Docker reproducibility checks passed.
+T16e first. Check the expanded gameplay demo on the laptop and verify the new logs. Then T13: finish the research report (five pages or less) and submission ZIP. The earlier Python and manual Docker reproducibility checks passed; rebuild the manual image if packaging the updated source.
