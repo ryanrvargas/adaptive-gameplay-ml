@@ -18,6 +18,8 @@ This is my final project for CSC 475/592. I want to see how we can use machine l
 - [x] Verify the manual Docker build/runtime on Windows with WSL 2
 - [ ] Write the final report
 - [x] Build and verify Color Shift demo and logged gameplay pilot
+- [x] Expand Color Shift with retention, rewarded-ad simulations and offer logging
+- [ ] Verify the expanded game on my laptop before writing the report
 - [ ] Optional: extend to purchase probability and future spending
 
 ## Getting started
@@ -190,18 +192,33 @@ python -m gameplay_ml.plot_quickplay
 
 Use a separate plotting environment. See [figures and captions](docs/figures/README.md).
 
-## Play the Color Shift demo
+## Play the expanded Color Shift demo
 
-The model training is finished. Color Shift is an original Flood-It-style puzzle that demonstrates the frozen XGBoost loss score and an optional difficulty suggestion. It uses the selected model from E08, not a new model.
+Color Shift now demonstrates both trained models: seven-day retention (E04 tuned Logistic Regression) and next-attempt loss (E08 tuned XGBoost). The game suggests Standard or Practice difficulty, gives 100 points for a win, and offers optional simulated rewarded ads for three extra moves at the move limit or 50 bonus points after a win. The offers are fixed by the gameplay situation, not targeted by the model scores.
 
-From the repo root on Windows:
+Stop the old game with Ctrl+C first. From the repo root on Windows with the manual `.venv` activated:
 
 ```powershell
 git pull --ff-only
-.\.venv\Scripts\python.exe -m gameplay_ml.demo
+python -m pip install -r requirements-quickplay.txt
+if (!(Test-Path results/retention_demo_model/experiment.json)) {
+    python -m gameplay_ml.demo_retention
+}
+python -m gameplay_ml.demo
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) if the browser does not open automatically. Press Ctrl+C in the terminal to stop. Keep the original E08 `results/quickplay_final/manual/selected_model.joblib` and `experiment.json` on your laptop; don't upload them to Git. The demo is local, does not access the training/test player data, and needs no new training. It now appends completed rounds to `results/gameplay_log.csv` (ignored by Git). Stop the server with Ctrl+C to finish an active round as abandoned. The 14-round logged pilot is verified; `python -m gameplay_ml.audit_demo_log results/gameplay_log.csv` prints aggregate results. See [the pilot summary](docs/experiments/demo_pilot.json). [How to play and verification notes](docs/demo.md).
+The retention rebuild uses the existing E04 training split only. If the split is missing, first run `python -m gameplay_ml.prepare_retention data/raw/flood_it_audit.zip`. Keep the original E08 model in `results/quickplay_final/manual/`; if missing, run `python -m gameplay_ml.build_demo_model` and launch with `--model-dir results/demo_model`. No new holdout evaluation is needed.
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and use Ctrl+C to stop. The retention score is provisional until 24 hours have passed from the first local profile session. It uses analogous demo event counts, but we have not validated either model on this custom puzzle.
+
+New logs: `results/gameplay_log_v2.csv` (rounds, including rescue moves), `results/reward_offer_log.csv` (offered, accepted, declined, completed, cancelled and abandoned events), and `results/retention_profile.json` (anonymous local profile and first-day counts). The original pilot CSV is kept unchanged. The logs and saved models stay local and are ignored by Git. To play without persistent data, use `--no-log`.
+
+```powershell
+python -m gameplay_ml.audit_demo_log results/gameplay_log_v2.csv
+python -m gameplay_ml.audit_reward_log results/reward_offer_log.csv
+```
+
+We do not have enough labeled ad choices from Flood-It! to train an ad acceptance model. The new offer log collects explicit choices for future research; the three-second ad is only a simulation. No real ads, payment or revenue prediction. [How to play and verification notes](docs/demo.md).
 
 ## Keeping track of our work
 
