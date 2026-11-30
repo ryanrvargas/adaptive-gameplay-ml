@@ -260,6 +260,14 @@ python -m gameplay_ml.audit_demo_log results/gameplay_log.csv
 
 Two synthetic audit tests passed. The game and its logging are verified on the laptop. This pilot is a functional demonstration, not an effectiveness study.
 
+## Expanded Color Shift demonstration (T16d)
+
+After the first demo pilot, I wanted the actual game to show the project's other ideas. I added the frozen E04 Logistic Regression retention score alongside the E08 XGBoost loss score. The game maps its own event counts to the first-day retention features. Scores are provisional before the first 24 hours are complete. The anonymous local profile records a later session in the following seven-day window. This is an integration demo, not evidence that the model transfers to the custom game.
+
+I also added optional simulated ads: three extra moves when the move budget is exhausted and 50 bonus points after a win. The offers follow fixed gameplay rules and players choose whether to accept or decline. The offer events record the pre-offer prediction scores, features, context, explicit decisions and completions; the separate round log records the effective move budget and result. No real ad network or revenue is involved. The original data did not contain explicit offer/decline labels, so we did not train an ad acceptance classifier. These logs establish a collection method for a future study, not a new validated model or causal test.
+
+Both models were rebuilt from training data only; nine demo unit tests, JavaScript syntax and a local HTTP smoke test passed. No holdout predictions or E01-E08 result changes. The original 14-round pilot predates this expansion and should not be combined with reward-enabled sessions. The Windows expanded-game smoke test is pending.
+
 ## Reproducibility and container verification
 
 From a separate clean copy of the GitHub source, rebuilt both splits using the exact original export ZIPs. All four train/test hashes matched. E01 and E05 validation metrics reproduced (max E01 discrepancy 1.36e-9 Brier; E05 exact), with no final-test predictions. All 35 tests passed in the Linux AutoGluon environment. The frozen demo model was rebuilt using training data only. On Windows, the manual Docker image built successfully in 115.6 s, installed the pinned packages, and ran 28 applicable tests (seven optional skips). Python 3.11.18 inside the container reproduced both splits and E01 validation. Separate AutoGluon/plot Docker images were not tested, though their Python workflows were verified. No HPC was needed. See [the archived report](experiments/reproducibility_check.json) and [instructions](reproducibility.md).
