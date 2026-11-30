@@ -19,6 +19,8 @@ import numpy as np
 from xgboost import XGBClassifier
 
 from gameplay_ml.audit_extended import LEVEL_FEATURES
+from gameplay_ml.demo_retention import Profile, MODEL_DIR as RETENTION_MODEL_DIR, PROFILE_PATH, load_predictor as load_retention
+from gameplay_ml.retention_audit import FEATURES as RETENTION_FEATURES
 
 
 SIZE = 8
@@ -27,29 +29,41 @@ MOVE_LIMITS = {'standard': 12, 'practice': 18}
 MODEL_DIR = Path('results/quickplay_final/manual')
 PROTOCOL = Path('docs/experiments/E08/protocol.json')
 LOG_PATH = Path('results/gameplay_log.csv')
+LOG_V2_PATH = Path('results/gameplay_log_v2.csv')
+OFFER_PATH = Path('results/reward_offer_log.csv')
+AD_SECONDS = 3
+REWARD_MOVES = 3
+REWARD_POINTS = 50
+WIN_POINTS = 100
 LOG_FIELDS = ['session_id', 'round_number', 'board_id', 'started_utc', 'ended_utc',
               'duration_seconds', 'model', 'loss_score', 'recommended_mode', 'selected_mode',
               'accepted_recommendation', 'moves_allowed', 'moves_used', 'tiles_owned',
               *LEVEL_FEATURES, 'outcome', 'lost_attempt']
+LOG_V2_FIELDS = [*LOG_FIELDS, 'base_moves_allowed', 'extra_moves_granted', 'round_points_before_bonus', 'player_id']
+OFFER_FIELDS = ['offer_id', 'session_id', 'player_id', 'round_number', 'board_id', 'event_utc', 'event',
+                'offer_type', 'offered_moves', 'offered_points', 'granted_moves', 'granted_points',
+                'loss_score', 'retention_score', 'retention_status', 'selected_mode', 'moves_used',
+                'moves_allowed', 'tiles_owned', 'points_before_offer', *LEVEL_FEATURES, *RETENTION_FEATURES]
 
 
 class RoundLog:
     """Append local round records without replacing earlier sessions."""
 
-    def __init__(self, path=LOG_PATH):
+    def __init__(self, path=LOG_PATH, fields=LOG_FIELDS):
         self.path = Path(path)
+        self.fields = fields
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if self.path.exists() and self.path.stat().st_size:
             with self.path.open(encoding='utf-8', newline='') as file:
-                if next(csv.reader(file), []) != LOG_FIELDS:
+                if next(csv.reader(file), []) != self.fields:
                     raise ValueError('Existing gameplay log has a different header. Choose a new --log-file.')
         else:
             with self.path.open('a', encoding='utf-8', newline='') as file:
-                csv.DictWriter(file, fieldnames=LOG_FIELDS).writeheader()
+                csv.DictWriter(file, fieldnames=self.fields).writeheader()
 
     def append(self, record):
         with self.path.open('a', encoding='utf-8', newline='') as file:
-            csv.DictWriter(file, fieldnames=LOG_FIELDS).writerow(record)
+            csv.DictWriter(file, fieldnames=self.fields).writerow(record)
 
 
 @dataclass
@@ -108,11 +122,20 @@ def load_predictor(folder=MODEL_DIR, protocol_path=PROTOCOL):
 
 
 class Game:
-    def __init__(self, predict, seed=None, logger=None):
+    def __init__(self, predict, seed=None, logger=None, profile=None, offer_logger=None,
+                 enable_rewards=False, clock=monotonic):
         self.predict = predict
         self.random = random.Random(seed)
         self.history = History()
         self.logger = logger
+        self.profile = profile
+        self.offer_logger = offer_logger
+        self.enable_rewards = enable_rewards
+        self.clock = clock
+        self.points = 0
+        self.offer = None
+        self.offer_counts = dict.fromkeys(['offered','accepted','declined','completed','cancelled','abandoned'],0)
+        self.failed_offer_logs = 0
         self.session_id = uuid4().hex
         self.logged_rounds = 0
         self.failed_logs = 0
@@ -130,6 +153,9 @@ class Game:
         self.moves = 0
         self.mode = None
         self.limit = None
+        self.base_limit = None
+        self.extra_moves = 0
+        self.offer = None
         # This snapshot is taken before logging the new attempt's start.
         self.snapshot = asdict(self.history)
         self.risk = self.predict(self.snapshot.copy())
@@ -142,10 +168,20 @@ class Game:
             raise ValueError('Choose a mode before starting a round.')
         self.mode = mode
         self.limit = MOVE_LIMITS[mode]
+        self.base_limit = self.limit
+        self.points_at_start = self.points
         self.started_utc = datetime.now(timezone.utc).isoformat()
         self.started_monotonic = monotonic()
         self.history.prior_starts += 1
         self.phase = 'playing'
+        self.event('level_start')
+
+    def event(self, name):
+        if self.profile is not None:
+            self.profile.event(name)
+
+    def player_id(self):
+        return self.profile.data['player_id'] if self.profile else ''
 
     def log_round(self, outcome):
         if self.logger is None:
@@ -160,6 +196,9 @@ class Game:
                   'moves_allowed': self.limit, 'moves_used': self.moves, 'tiles_owned': len(region(self.board)),
                   **self.snapshot, 'outcome': outcome,
                   'lost_attempt': 1 if outcome == 'loss' else 0 if outcome == 'win' else ''}
+        if self.logger.fields == LOG_V2_FIELDS:
+            record.update(base_moves_allowed=self.base_limit, extra_moves_granted=self.extra_moves,
+                          round_points_before_bonus=self.points-self.points_at_start, player_id=self.player_id())
         try:
             self.logger.append(record)
             self.logged_rounds += 1
@@ -175,26 +214,106 @@ class Game:
         for r, c in region(self.board):
             self.board[r][c] = color
         self.moves += 1
+        self.event('color_move')
         # Check the win before the move limit so the last legal move can win.
         if len(region(self.board)) == SIZE * SIZE:
             self.phase = 'won'
             self.history.prior_wins += 1
+            self.points += WIN_POINTS
+            self.event('level_end')
+            self.event('post_score')
             self.log_round('win')
+            if self.enable_rewards:
+                self.create_offer('bonus_points')
         elif self.moves == self.limit:
-            self.phase = 'lost'
-            self.history.prior_failures += 1
-            self.log_round('loss')
+            if self.enable_rewards and self.extra_moves == 0:
+                self.phase = 'offer'
+                self.create_offer('extra_moves')
+            else:
+                self.finish_loss()
+
+    def finish_loss(self):
+        self.phase = 'lost'
+        self.history.prior_failures += 1
+        self.event('level_end')
+        self.log_round('loss')
+
+    def create_offer(self, kind):
+        retention = self.profile.state() if self.profile else None
+        self.offer = {'id': uuid4().hex, 'type': kind, 'status': 'offered',
+                      'moves': REWARD_MOVES if kind == 'extra_moves' else 0,
+                      'points': REWARD_POINTS if kind == 'bonus_points' else 0,
+                      'context': {'session_id': self.session_id, 'player_id': self.player_id(),
+                          'round_number': self.history.prior_starts,
+                          'board_id': sha256(json.dumps(self.original).encode()).hexdigest()[:16],
+                          'loss_score': self.risk, 'retention_score': retention['score'] if retention else '',
+                          'retention_status': retention['status'] if retention else '', 'selected_mode': self.mode,
+                          'moves_used': self.moves, 'moves_allowed': self.limit, 'tiles_owned': len(region(self.board)),
+                          'points_before_offer': self.points, **self.snapshot,
+                          **(retention['inputs'] if retention else {})}}
+        self.offer_event('offered')
+
+    def offer_event(self, event):
+        offer = self.offer
+        self.offer_counts[event] += 1
+        self.event('ad_'+event)
+        if self.offer_logger:
+            row = {'offer_id': offer['id'], 'event_utc': datetime.now(timezone.utc).isoformat(),
+                   'event': event, 'offer_type': offer['type'], 'offered_moves': offer['moves'],
+                   'offered_points': offer['points'], 'granted_moves': offer['moves'] if event == 'completed' else 0,
+                   'granted_points': offer['points'] if event == 'completed' else 0, **offer['context']}
+            try:
+                self.offer_logger.append(row)
+            except OSError as exc:
+                self.failed_offer_logs += 1
+                print(f'Warning: could not save reward event: {exc}', flush=True)
+
+    def decide_offer(self, action, offer_id):
+        offer = self.offer
+        if not offer or offer_id != offer['id']:
+            raise ValueError('That reward offer is no longer available.')
+        if action == 'ad_accept' and offer['status'] == 'offered':
+            offer['status'] = 'accepted'
+            offer['started'] = self.clock()
+            self.offer_event('accepted')
+            return
+        if action == 'ad_decline' and offer['status'] == 'offered':
+            event = 'declined'
+        elif action == 'ad_cancel' and offer['status'] == 'accepted':
+            event = 'cancelled'
+        elif action == 'ad_complete' and offer['status'] == 'accepted':
+            if self.clock()-offer['started'] < AD_SECONDS:
+                raise ValueError('The simulated ad has not finished.')
+            event = 'completed'
+        else:
+            raise ValueError('That action is not available for this offer.')
+        self.offer_event(event)
+        self.offer = None
+        if offer['type'] == 'extra_moves':
+            if event == 'completed':
+                self.extra_moves += offer['moves']
+                self.limit += offer['moves']
+                self.phase = 'playing'
+            else:
+                self.finish_loss()
+        elif event == 'completed':
+            self.points += offer['points']
+            self.event('post_score')
 
     def reset(self):
         if self.phase != 'playing':
             raise ValueError('Only an active round can be reset.')
         self.history.prior_resets += 1  # A reset is not a recorded loss.
+        self.event('level_reset')
         self.log_round('reset')
         self.prepare()
 
     def abandon(self):
         # Record a started round on normal shutdown, but don't invent a loss.
-        if self.phase == 'playing':
+        if self.offer:
+            self.offer_event('abandoned')
+            self.offer = None
+        if self.phase in ('playing','offer'):
             self.phase = 'abandoned'
             self.log_round('abandoned')
 
@@ -202,9 +321,15 @@ class Game:
         if self.phase != 'lost':
             raise ValueError('Retry is available after a loss.')
         self.history.prior_retries += 1
+        self.event('level_retry')
         self.prepare()
 
     def act(self, action, value=None):
+        if action in ('ad_accept','ad_decline','ad_cancel','ad_complete'):
+            self.decide_offer(action,value)
+            return
+        if self.offer:
+            raise ValueError('Choose to accept or decline the optional reward first.')
         if action == 'start':
             self.start(value)
         elif action == 'color':
@@ -220,12 +345,20 @@ class Game:
 
     def state(self):
         owned = sorted(region(self.board))
+        offer = None
+        if self.offer:
+            o = self.offer
+            offer = {k: o[k] for k in ('id','type','status','moves','points')}
+            offer['seconds_remaining'] = max(0,AD_SECONDS-(self.clock()-o['started'])) if o['status']=='accepted' else AD_SECONDS
         return {'board': self.board, 'owned': owned, 'phase': self.phase, 'moves': self.moves,
                 'limit': self.limit, 'mode': self.mode, 'history': asdict(self.history),
                 'prediction_inputs': self.snapshot, 'loss_score': self.risk,
                 'suggested_mode': self.suggested, 'move_limits': MOVE_LIMITS,
                 'logging_enabled': self.logger is not None, 'logged_rounds': self.logged_rounds,
-                'failed_logs': self.failed_logs}
+                'failed_logs': self.failed_logs, 'retention': self.profile.state() if self.profile else None,
+                'points': self.points, 'extra_moves': self.extra_moves, 'offer': offer,
+                'offer_counts': self.offer_counts, 'offer_logging_enabled': self.offer_logger is not None,
+                'failed_offer_logs': self.failed_offer_logs}
 
 
 def make_server(game, port):
@@ -286,22 +419,29 @@ def main():
     parser.add_argument('--seed', type=int)
     parser.add_argument('--no-browser', action='store_true')
     parser.add_argument('--model-dir', type=Path, default=MODEL_DIR)
-    parser.add_argument('--log-file', type=Path, default=LOG_PATH)
-    parser.add_argument('--no-log', action='store_true', help='Play without saving round records.')
+    parser.add_argument('--retention-model-dir', type=Path, default=RETENTION_MODEL_DIR)
+    parser.add_argument('--log-file', type=Path, default=LOG_V2_PATH)
+    parser.add_argument('--offer-log', type=Path, default=OFFER_PATH)
+    parser.add_argument('--profile', type=Path, default=PROFILE_PATH)
+    parser.add_argument('--no-log', action='store_true', help='Play without saving rounds, reward choices or the retention profile.')
     args = parser.parse_args()
     try:
         predictor = load_predictor(args.model_dir)
+        retention_predictor = load_retention(args.retention_model_dir)
     except FileNotFoundError:
-        parser.exit(1, 'Missing the local model or protocol. Keep your E08 model or run gameplay_ml.build_demo_model and use --model-dir results/demo_model. See README.\n')
+        parser.exit(1, 'Missing a local model or protocol. Run python -m gameplay_ml.demo_retention to build E04; keep your E08 model or run gameplay_ml.build_demo_model and use --model-dir results/demo_model. See README.\n')
     try:
-        logger = None if args.no_log else RoundLog(args.log_file)
+        logger = None if args.no_log else RoundLog(args.log_file, LOG_V2_FIELDS)
+        offer_logger = None if args.no_log else RoundLog(args.offer_log, OFFER_FIELDS)
+        profile = Profile(retention_predictor, None if args.no_log else args.profile)
     except (OSError, ValueError) as exc:
         parser.exit(1, f'Could not open gameplay log: {exc}\n')
-    game = Game(predictor, args.seed, logger)
+    game = Game(predictor, args.seed, logger, profile, offer_logger, enable_rewards=True)
     with make_server(game, args.port) as server:
         url = f'http://127.0.0.1:{server.server_port}'
         print(f'Color Shift is running at {url}. Press Ctrl+C to stop.', flush=True)
         print(f'Round logging: {logger.path.resolve() if logger else "disabled"}', flush=True)
+        print(f'Reward logging: {offer_logger.path.resolve() if offer_logger else "disabled"}', flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:
