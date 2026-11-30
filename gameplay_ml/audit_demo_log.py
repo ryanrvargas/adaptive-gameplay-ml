@@ -19,12 +19,13 @@ REQUIRED = {'session_id', 'round_number', 'board_id', 'started_utc', 'ended_utc'
             'duration_seconds', 'model', 'loss_score', 'recommended_mode', 'selected_mode',
             'accepted_recommendation', 'moves_allowed', 'moves_used', 'tiles_owned',
             *LEVEL_FEATURES, 'outcome', 'lost_attempt'}
+V2_FIELDS = {'base_moves_allowed', 'extra_moves_granted', 'round_points_before_bonus', 'player_id'}
 
 
 def read_records(path):
     with path.open(encoding='utf-8-sig', newline='') as file:
         reader = csv.DictReader(file)
-        if set(reader.fieldnames or []) != REQUIRED:
+        if set(reader.fieldnames or []) not in (REQUIRED, REQUIRED | V2_FIELDS):
             raise ValueError('Unexpected gameplay log columns.')
         rows = list(reader)
     if not rows:
@@ -66,12 +67,19 @@ def validate(rows):
             raise ValueError('Inconsistent prediction or difficulty choice.')
         budget, moves, tiles = (int(r[k]) for k in ['moves_allowed', 'moves_used', 'tiles_owned'])
         outcome = r['outcome']
-        if outcome not in OUTCOMES or budget != LIMITS[selected] or not 0 <= moves <= budget or not 1 <= tiles <= 64:
+        expanded = 'base_moves_allowed' in r
+        base = int(r['base_moves_allowed']) if expanded else LIMITS[selected]
+        extra = int(r['extra_moves_granted']) if expanded else 0
+        if (outcome not in OUTCOMES or base != LIMITS[selected] or extra not in (0,3) or
+                budget != base+extra or not 0 <= moves <= budget or not 1 <= tiles <= 64):
             raise ValueError('Invalid move budget, tile count or outcome.')
+        if expanded and int(r['round_points_before_bonus']) != (100 if outcome=='win' else 0):
+            raise ValueError('Invalid round points.')
         label = '1' if outcome == 'loss' else '0' if outcome == 'win' else ''
         if (r['lost_attempt'] != label or (outcome == 'win' and tiles != 64) or
                 (outcome == 'loss' and (moves != budget or tiles == 64)) or
-                (outcome in ('reset', 'abandoned') and (moves == budget or tiles == 64))):
+                (outcome in ('reset', 'abandoned') and (tiles == 64 or
+                  (moves == budget and not (expanded and outcome=='abandoned' and extra==0))))):
             raise ValueError('Outcome does not match board or loss label.')
         previous.append(r)
         sessions[sid] = previous
