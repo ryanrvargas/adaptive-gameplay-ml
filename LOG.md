@@ -2,6 +2,16 @@
 
 This is where we keep track of what we did, what got in the way, how we fixed it and what we need to work on next. Keep the real results separate from our practice runs.
 
+## 2026-11-30 - Expanded Color Shift (T16d)
+
+- I realized we were only showing the loss score in the game. We already trained the seven-day retention model in E04, so I added a training-only rebuild using the frozen tuned Logistic Regression settings. The loss score stays on the frozen E08 XGBoost model. Both rebuilt successfully from the original training splits (2,795 players and 176,375 attempts); we did not use the test rows again.
+- Added both scores to the webpage. The retention profile tracks first-day events locally and freezes its counts after 24 hours. The displayed estimate is provisional until then, and we have not validated it on this demo game.
+- Added 100 points for a win, optional simulated ads for three extra moves at the move limit or 50 extra points after a win. The player chooses accept, decline or cancel. Credit requires completing the three-second simulation; duplicate claims are blocked. Offers are based on the game situation rather than the ML scores.
+- Added separate round v2 and reward-offer CSV logs so we can collect genuine accept/decline choices without changing the old pilot. The anonymous retention profile also stays local. Added a reward audit; an abandoned or unanswered offer is not automatically a decline.
+- The biggest data issue is still that the Flood-It! export has no explicit offer/decline labels and only 50 positive future reward players. We cannot train or validate an ad acceptance model from that. The ads are simulated and no revenue is measured.
+- Nine demo tests passed, JS syntax passed, and the HTTP smoke test successfully served both original models. The updated visual browser test on Windows is still pending. No new holdout evaluation or changes to E01-E08.
+- Next: test the new game on my laptop, check both local logs, then write the paper. The earlier Docker run is evidence for the earlier code; rebuild if packaging the new version.
+
 ## 2026-11-28 - Manual Docker container verified (T12b)
 
 - Built `adaptive-gameplay-ml:manual` on my Windows laptop using Docker Desktop 4.48.0 and WSL 2. The clean build finished in 115.6 seconds, including installation and pip check; the image uses Python 3.11.18. Base image digest: `sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34`.
