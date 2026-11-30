@@ -28,21 +28,29 @@ button{cursor:pointer;font:inherit;transition:transform .12s,opacity .12s;border
 .history{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 16px}.stat{background:#f3f6fa;border-radius:9px;text-align:center;padding:8px 2px}.stat b{display:block;font-size:19px}.stat span{font-size:10px;color:var(--muted);font-weight:650}
 table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td{padding:5px 0;border-bottom:1px solid #eaf0f5}td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}td:first-child{color:var(--muted)}tr:last-child td{border-bottom:0}
 .banner{padding:9px 12px;color:#a32331;background:#fde9ec;border-radius:9px;display:none;margin-top:10px;font-size:13px}footer{max-width:1160px;margin:auto;padding:0 25px 24px;color:var(--muted);font-size:12px}
+.points{font-size:19px;font-weight:800;color:var(--green)}.reward{margin-top:15px;padding:15px;border:1px solid #c9d9f0;background:#f7faff;border-radius:13px}.reward h2{margin-bottom:4px}.reward .actions button{background:white;color:var(--ink);border-color:#9eafc4}.reward .actions button:hover:not(:disabled){background:#e7eefb}.ad-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.retention-meter{background:#187d71!important}details{margin-top:10px}summary{cursor:pointer;font-size:12px;font-weight:650;color:var(--muted)}
 @media(max-width:780px){header{padding:20px 14px 14px;align-items:flex-start}.tag{font-size:9px}main{grid-template-columns:1fr;padding:0 14px 24px}.card{padding:16px}.side{grid-template-columns:1fr}footer{padding:0 14px 20px}}
 </style>
 </head>
 <body>
-<header><div><h1>Color Shift</h1><p>Flood the board. Explore how gameplay history informs a model.</p></div><div class="tag">LOCAL ML DEMO</div></header>
+<header><div><h1>Color Shift</h1><p>Flood the board. Explore player retention, difficulty and optional rewards.</p></div><div class="tag">LOCAL ML DEMO</div></header>
 <main>
 <section class="card" aria-label="Puzzle game">
- <div class="game-head"><div><div class="overline">Moves remaining</div><div class="counter" id="moves">—</div></div><div class="status" id="status">Loading</div></div>
+ <div class="game-head"><div><div class="overline">Moves remaining</div><div class="counter" id="moves">—</div></div><div><div class="overline">Session points</div><div class="points" id="points">0</div></div><div class="status" id="status">Loading</div></div>
  <div class="board" id="board" role="img" aria-label="Game board"></div>
  <div class="hint"><span>● Outlined tiles are yours</span><span>Match adjacent tiles · keys 1–5</span></div>
  <div class="palette" id="palette" aria-label="Pick a color"></div>
  <div class="message" aria-live="polite"><strong id="message-title">Loading game…</strong><span id="message-body"></span></div>
+ <section class="reward" id="reward" hidden aria-label="Optional simulated reward"><div class="overline">Optional simulated ad · no real advertising</div><h2 id="reward-title"></h2><p id="reward-description" class="muted"></p><div class="actions" id="reward-actions"></div></section>
  <div class="actions" id="actions"></div><div id="error" class="banner" role="alert"></div>
 </section>
 <aside class="side">
+ <section class="card"><div class="risk-top"><div class="overline">First-day activity</div><div class="tag">LOGISTIC REGRESSION · E04</div></div>
+  <div class="score" id="retention-score">—</div><h2>7-day return score</h2><div class="meter"><div class="retention-meter" id="retention-meter" style="width:0%"></div></div>
+  <p class="recommendation" id="retention-status">Loading retention model…</p>
+  <details><summary>Five first-day model inputs</summary><table aria-label="Retention model inputs"><tbody id="retention-inputs"></tbody></table></details>
+  <p class="footnote">Historical model: likelihood of returning in the seven days after the first 24 hours. Live demo counts are provisional until 24 hours pass. Color Shift telemetry is illustrative; this model is not validated or calibrated on this game.</p>
+ </section>
  <section class="card"><div class="risk-top"><div class="overline">Before this attempt</div><div class="tag">XGBOOST · E08</div></div>
   <div class="score" id="score">—</div><h2>Predicted loss score</h2><div class="meter"><div id="meter" style="width:0%"></div></div>
   <div class="recommendation" id="recommendation">Waiting for the model.</div>
@@ -53,27 +61,31 @@ table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}td{paddi
   <p class="footnote">The current attempt's outcome is never used to predict that attempt. Resets are not counted as losses. History clears when the server stops.</p>
   <p class="footnote" id="log-status" aria-live="polite">Round log: checking…</p>
  </section>
+ <section class="card"><h2>Rewarded-ad experiment</h2><p class="muted">Offers occur when you run out of moves or win. Choose freely.</p><div id="ad-summary" class="ad-summary"></div><p class="footnote" id="offer-log-status"></p><p class="footnote">No ad-acceptance model yet. Offers are fixed, not targeted by a score. Offer, decision, completion and cancellation events are recorded to support a future study.</p></section>
 </aside>
 </main>
-<footer>Research prototype · Local round logging only · No ads, rewards, purchases or external data collection.</footer>
+<footer>Research prototype · Local round and offer logs · Simulated ads and points only · No real purchases, revenue or external tracking.</footer>
 <script>
 const colors=['Blue','Teal','Gold','Pink','Purple'];
 const features=[['prior_starts','Starts'],['prior_wins','Wins'],['prior_failures','Losses'],['prior_resets','Resets'],['prior_retries','Retries']];
-const $=id=>document.getElementById(id); let state=null,busy=false;
+const $=id=>document.getElementById(id); let state=null,busy=false,countdownTimer=null;
 function button(text,action,value,cls,subtitle=''){
  const b=document.createElement('button');b.className=cls;b.textContent=text;
  if(subtitle){const s=document.createElement('small');s.textContent=subtitle;b.append(s);}
  b.addEventListener('click',()=>act(action,value));return b;
 }
 function render(){
- if(!state)return;const s=state,ready=s.phase==='ready',playing=s.phase==='playing';
+ if(!state)return;clearInterval(countdownTimer);const s=state,ready=s.phase==='ready',playing=s.phase==='playing';
  $('moves').textContent=s.limit===null?'Choose a mode':`${s.limit-s.moves} / ${s.limit}`;
- $('status').textContent={ready:'Ready',playing:'Playing',won:'Won',lost:'Lost'}[s.phase];
+ $('status').textContent={ready:'Ready',playing:'Playing',won:'Won',lost:'Lost',offer:'Optional reward'}[s.phase];$('points').textContent=s.points;
  const owned=new Set(s.owned.map(p=>p.join(',')));$('board').replaceChildren();
  s.board.forEach((row,r)=>row.forEach((c,col)=>{const t=document.createElement('div');t.className=`tile c${c}${owned.has(`${r},${col}`)?' owned':''}`;t.textContent=c+1;t.title=colors[c]+(owned.has(`${r},${col}`)?', owned':'');$('board').append(t);}));
  $('board').setAttribute('aria-label',`Eight by eight puzzle board, ${owned.size} of 64 tiles controlled.`);
  $('palette').replaceChildren();colors.forEach((c,i)=>{const b=button(String(i+1),'color',i,`c${i}`);b.title=c;b.setAttribute('aria-label',`Choose ${c} (${i+1})`);b.disabled=!playing||i===s.board[0][0]||busy;$('palette').append(b);});
  $('score').textContent=`${(s.loss_score*100).toFixed(1)}%`;$('meter').style.width=`${s.loss_score*100}%`;
+ const retention=s.retention;$('retention-inputs').replaceChildren();
+ if(retention){$('retention-score').textContent=`${(retention.score*100).toFixed(1)}%`;$('retention-meter').style.width=`${retention.score*100}%`; $('retention-status').textContent=`${retention.status==='provisional'?'Provisional first-day estimate':'First-day inputs frozen'} · Return observation: ${retention.return_observation.replace('_',' ')}.${retention.storage_error?' Local profile save failed.':''}`;for(const [key,value] of Object.entries(retention.inputs)){const tr=document.createElement('tr'),td=document.createElement('td'),v=document.createElement('td');td.textContent=key;v.textContent=value;tr.append(td,v);$('retention-inputs').append(tr);}}
+ else{$('retention-score').textContent='Not available';$('retention-status').textContent='Retention model not loaded.';}
  const suggest=s.suggested_mode==='practice'?'Practice mode suggested (+6 moves).':'Standard mode suggested.';
  $('recommendation').textContent=`${suggest} Both modes remain available; the model never changes your choice.`;
  $('history').replaceChildren();$('snapshot').replaceChildren();features.forEach(([key,label])=>{
@@ -81,11 +93,18 @@ function render(){
    const tr=document.createElement('tr'),td=document.createElement('td'),v=document.createElement('td');td.textContent=key;v.textContent=s.prediction_inputs[key];tr.append(td,v);$('snapshot').append(tr);
  });
  $('log-status').textContent=s.logging_enabled?`Local round log: ${s.logged_rounds} saved this session.${s.failed_logs?` ${s.failed_logs} failed to save; check the terminal.`:''}`:'Local round logging disabled.';
- const messages={ready:['Choose your move limit','Start at the top-left. Select a new color to expand your region. Fill every tile before the move limit.'],playing:[`${owned.size} of 64 tiles covered`,s.mode==='practice'?'Practice mode. Change colors to grow your region.':'Standard mode. Change colors to grow your region.'],won:['Board cleared!','Nice. This win will be part of the next prediction.'],lost:['Out of moves','That loss is saved in this session. Retry the same board or try a new one.']};
+ $('ad-summary').replaceChildren();for(const [key,label] of [['offered','Offered'],['accepted','Accepted'],['declined','Declined'],['completed','Completed']]){const cell=document.createElement('div');cell.className='stat';const b=document.createElement('b'),sp=document.createElement('span');b.textContent=s.offer_counts[key];sp.textContent=label;cell.append(b,sp);$('ad-summary').append(cell);}
+ $('offer-log-status').textContent=s.offer_logging_enabled?`Offer events saved locally.${s.failed_offer_logs?` ${s.failed_offer_logs} failed to save; check terminal.`:''}`:'Offer logging disabled.';
+ const messages={ready:['Choose your move limit','Start at the top-left. Select a new color to expand your region. Fill every tile before the move limit.'],playing:[`${owned.size} of 64 tiles covered`,s.extra_moves?`Reward claimed: +${s.extra_moves} moves. Continue growing your region.`:s.mode==='practice'?'Practice mode. Change colors to grow your region.':'Standard mode. Change colors to grow your region.'],won:['Board cleared!','You earned 100 points. This win will be part of the next prediction.'],lost:['Out of moves','That loss is saved in this session. Retry the same board or try a new one.'],offer:['Out of moves','You can end this round or choose an optional simulated ad for three extra moves.']};
  $('message-title').textContent=messages[s.phase][0];$('message-body').textContent=messages[s.phase][1];$('actions').replaceChildren();
  if(ready){for(const [mode,label] of [['standard','Standard'],['practice','Practice']]){const selected=s.suggested_mode===mode;const b=button(label,'start',mode,selected?'primary suggested':'secondary',`${s.move_limits[mode]} moves${selected?' · Suggested':''}`);$('actions').append(b);}}
  if(playing){$('actions').append(button('Reset this board','reset',null,'secondary','Does not count as a loss'));}
- if(s.phase==='won'||s.phase==='lost'){if(s.phase==='lost')$('actions').append(button('Retry same board','retry',null,'secondary'));$('actions').append(button('New board','new',null,'primary'));}
+ if((s.phase==='won'||s.phase==='lost')&&!s.offer){if(s.phase==='lost')$('actions').append(button('Retry same board','retry',null,'secondary'));$('actions').append(button('New board','new',null,'primary'));}
+ $('reward').hidden=!s.offer;$('reward-actions').replaceChildren();
+ if(s.offer){const o=s.offer;const reward=o.type==='extra_moves'?`+${o.moves} moves`:`+${o.points} points`;$('reward-title').textContent=`Optional reward: ${reward}`;
+  if(o.status==='offered'){$('reward-description').textContent='Watch a three-second simulated ad to claim the reward, or continue without it. No actual ad or payment.';$('reward-actions').append(button('Watch simulation','ad_accept',o.id,'secondary'),button('No thanks','ad_decline',o.id,'secondary'));}
+  else{const claim=button('Claim reward','ad_complete',o.id,'secondary');claim.disabled=true;$('reward-actions').append(claim,button('Cancel simulation','ad_cancel',o.id,'secondary'));const end=Date.now()+o.seconds_remaining*1000;const tick=()=>{const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));$('reward-description').textContent=remaining?`Simulated ad playing… ${remaining}s`:'Simulation complete. Claim your optional reward.';claim.disabled=busy||remaining>0;if(!remaining)clearInterval(countdownTimer);};tick();countdownTimer=setInterval(tick,200);}
+ }
  if(busy)document.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
 async function act(action,value){if(busy)return;busy=true;render();$('error').style.display='none';try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,value})});const data=await r.json();if(!r.ok)throw Error(data.error);state=data;}catch(e){$('error').textContent=e.message;$('error').style.display='block';}finally{busy=false;render();}}
