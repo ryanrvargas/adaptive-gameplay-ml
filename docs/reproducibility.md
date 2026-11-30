@@ -60,7 +60,14 @@ For a complete reproduction, follow the README commands for E01–E08, using new
 
 ## 4. Rebuild and run the game without final testing
 
-If the original E08 saved model is available locally, run `python -m gameplay_ml.demo` from the manual environment. For a fresh clone, prepare the quickplay split and rebuild the selected model using only its training rows:
+The expanded game needs both frozen models. In the manual environment, use the existing E04 retention split and run:
+
+```powershell
+.\.venv\Scripts\python.exe -m gameplay_ml.demo_retention
+.\.venv\Scripts\python.exe -m gameplay_ml.demo
+```
+
+Skip the retention rebuild if the correct local artifact already exists. If the retention split is missing, prepare it from `data/raw/flood_it_audit.zip`. If the original E08 loss model is missing, prepare quickplay and rebuild from training only:
 
 ```powershell
 .\.venv\Scripts\python.exe -m gameplay_ml.prepare_quickplay data/raw/flood_it_extended.zip
@@ -68,7 +75,7 @@ If the original E08 saved model is available locally, run `python -m gameplay_ml
 .\.venv\Scripts\python.exe -m gameplay_ml.demo --model-dir results/demo_model
 ```
 
-Skip preparation if the exact split is already present. The rebuild verifies the E08 protocol, never reads `test.csv`, saves to a separate directory, and labels its metadata as a training-only rebuild. Only load our own trusted model. Visit http://127.0.0.1:8765 and use Ctrl+C to stop the local server. The browser game stays native/local; no external service or public port is needed.
+Skip split preparation if the exact split already exists. Both rebuilds verify the archived frozen protocols, read only training data, save in separate directories, and do not score the final test. Only load our own trusted artifacts. Visit http://127.0.0.1:8765 and use Ctrl+C to stop. See [demo instructions](demo.md) for scores and new local data collection. Nine demo tests and a two-model HTTP smoke test passed after the expansion. The earlier Docker verification below predates this change; rebuild the image for the latest source.
 
 ## 5. Docker verification
 
