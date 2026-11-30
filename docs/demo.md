@@ -1,38 +1,58 @@
 # Color Shift - gameplay demo
 
-The project started with the idea of using ML to adapt a game to how someone plays. Color Shift is a small original flood puzzle to demonstrate that idea. It uses the actual tuned XGBoost model we selected in E06 and saved during E08. It is not a copy of the original Flood-It app, and the demo does not create new research results.
+I wanted to make the game more than a loss prediction. Color Shift now uses both models and gives the player a choice to watch a simulated ad in exchange for moves or points. It is an original Flood-It-style puzzle, not the original app. The game is a demonstration of the research, not a new test dataset.
 
 ## Run on my laptop
 
-From the repo root, use the same manual ML environment used for E08:
+Stop the old server with Ctrl+C. From the repo root with the same manual ML environment used for E08:
 
 ```powershell
 git pull --ff-only
-.\.venv\Scripts\python.exe -m gameplay_ml.demo
+python -m pip install -r requirements-quickplay.txt
+if (!(Test-Path results/retention_demo_model/experiment.json)) {
+    python -m gameplay_ml.demo_retention
+}
+python -m gameplay_ml.demo
 ```
 
-The browser should open at http://127.0.0.1:8765. If it doesn't open, enter the URL manually. Press Ctrl+C in the terminal to stop. Use `--port 8766` if the default port is already in use, and `--seed 42` if we want the same starting board in a presentation.
+The browser opens at http://127.0.0.1:8765. If it doesn't, enter the URL manually. Press Ctrl+C to stop. Use `--port 8766` if the default port is busy, or `--seed 42` for a reproducible starting board.
 
-Keep `results/quickplay_final/manual/selected_model.joblib` and its `experiment.json` from the verified E08 run. Only load our own trusted local model. The program checks the saved settings and input metadata against the E08 protocol; it does not open the training or test CSVs or retrain anything. If the saved file is missing, prepare the exact quickplay split and run `python -m gameplay_ml.build_demo_model`, then `python -m gameplay_ml.demo --model-dir results/demo_model`. This rebuild uses only the earlier training data and does not score the final test. See [the reproducibility guide](reproducibility.md). No new dependencies, BigQuery, HPC or internet are required for play.
+The retention build uses only the original 2,795 E04 training players and frozen Logistic Regression settings. If the split is missing, run `python -m gameplay_ml.prepare_retention data/raw/flood_it_audit.zip` first. Keep the original E08 `results/quickplay_final/manual/selected_model.joblib` and its `experiment.json`. If missing, run `python -m gameplay_ml.build_demo_model` with the prepared quickplay split and launch with `--model-dir results/demo_model`. Both rebuilds verify the archived protocol; neither reads the test CSV nor generates new holdout predictions. Only load our own trusted locally built model files. See [reproducibility](reproducibility.md).
 
 ## How to play
 
-- Start from the top-left tile. Choose a different color from the five options to change the connected region you own and absorb adjacent tiles of the same color. Numbers distinguish colors and outlined tiles show the owned region.
-- Choose Standard (12 moves) or Practice (18 moves) before a round starts. Clear all 64 tiles to win; run out of moves to lose. You can reset the board without recording a loss, or retry the same board after a loss.
-- At the start of a round the dashboard shows the model's recorded-loss score, the five previous-event counts and an optional suggestion. It suggests Practice if the score is at least 0.5, otherwise Standard. Both modes are always available; the player makes the final choice and the move limit does not change mid-game.
-- On a new round or retry, the model receives the updated history. The current attempt's start and outcome are not added until after the prediction.
+- Start from the top-left tile. Change the connected region's color to absorb adjacent tiles of that color. Fill all 64 tiles.
+- Choose Standard (12 moves) or Practice (18 moves). The loss score is based on the five pre-attempt event counts. The game recommends Practice at a score of at least 0.5. The player always has both choices.
+- If we run out of moves without winning, the game offers one optional simulated ad for three more moves. Declining ends the round; accepting starts a three-second simulation, after which we can claim the moves. No extra rescue is offered in that round.
+- Win a round to earn 100 points. A separate optional simulated ad offers 50 bonus points. Declining does not remove the original 100 points.
+- Accept, decline or cancel the simulation; the reward is credited only after the timer finishes and the player claims it. The same offer cannot be claimed twice.
 
-## How it connects to the research
+## Scores and what they mean
 
-The five inputs are the exact ordered E08 features: prior starts, wins, failures, resets and retries. The game gives a concrete example of converting the frozen classifier's output into a transparent choice to reduce difficulty. The rule and move limits are illustrative, not learned or optimized. A new player begins with zero counts. We do not have evidence that the original Flood-It model is calibrated for this custom game or that the suggestion improves retention, outcomes, ad watching or revenue. The model was trained on matched attempts only; resets are separate.
+The E08 XGBoost classifier uses prior starts, wins, failures, resets and retries. The score stays fixed for the attempt and updates on the next board or retry from pre-attempt history. It predicts the original recorded loss target. The difficulty suggestion is a fixed rule, not a separately trained model.
 
-The server listens only on 127.0.0.1 and does not expose files or upload gameplay records. Session history is in memory and clears when the server stops; the local CSV persists. No actual advertisements or monetization.
+The E04 Logistic Regression classifier uses the first 24 hours of total events, sessions, level starts/ends and score submissions. Its target is a recorded session start in the following seven days. The local game maps its own events to analogous counts and displays a provisional score immediately, then freezes the counts after the first 24 hours. Starting the local server counts as a session. The anonymous local profile persists across server restarts and records whether a subsequent session started in that seven-day return window. This is one local profile, not a multi-player identity system. Loss history and points are session-only.
 
-## Local round logging
+We cannot claim the models are calibrated on Color Shift, or that the recommendations improve retention or revenue. The first-day incomplete score is especially provisional. Ads are simulated and optional, with consistent offers based on the situation, not on the user's scores. Flood-It! does not give us explicit ad-offer and refusal labels, so we are not claiming a trained ad acceptance or revenue model.
 
-The first ~15 rounds were played before logging was added and cannot be reconstructed. The updated demo writes one CSV row at the end of each started round to `results/gameplay_log.csv`. It records the model score, exact pre-attempt features, recommended and selected difficulty, whether we followed the suggestion, move budget and actual moves, board fingerprint, timestamps, duration and terminal outcome. The random session ID groups rounds in one server run; board IDs let us distinguish retries of the same board. Win/loss have binary labels, while reset/abandoned are unlabeled. Normal Ctrl+C logs an active abandoned round; a hard crash may leave it unrecorded. The dashboard shows saved/failed record counts. If the log is open and locked in another program, close it and check for terminal warnings.
+## Local data collection
 
-The CSV is ignored by Git. The server never uploads anything. Use `--no-log` to play without recording, or `--log-file results/another_session.csv` for a separate file. Restart the server to get fresh session counts. For the first logged smoke test, play about 10 rounds with both modes and include a reset and retry if possible. Stop the server normally and share only the CSV in the project chat if you want us to check it. Small, self-selected samples cannot demonstrate causal benefit; a controlled multi-player study would be a separate experiment.
+| File | What it records |
+| --- | --- |
+| `results/gameplay_log_v2.csv` | One row per ended round, pre-attempt loss score and features, recommended/selected mode, outcome, base and actual move limit, rescue moves and points earned before bonus |
+| `results/reward_offer_log.csv` | One row per reward event, unique offer ID, pre-offer scores and features, round and mode, offered and granted moves/points, explicit choice or completion |
+| `results/retention_profile.json` | Anonymous local player ID, first-open time, first-day event counts and observed return status |
+
+The offer sequences distinguish offered, accepted, declined, completed, cancelled and abandoned. Unanswered offers are not declines. The optional ad is not real advertising. No payment, external analytics or data upload. We keep the original `results/gameplay_log.csv` from the logged pilot separate. All local results are ignored by Git. Use `--no-log` to disable all persistent records. Stop the server normally to log any active abandoned round or offer; a hard crash may leave an offer unfinished.
+
+Check new logs:
+
+```powershell
+python -m gameplay_ml.audit_demo_log results/gameplay_log_v2.csv
+python -m gameplay_ml.audit_reward_log results/reward_offer_log.csv
+```
+
+The reward audit reports explicit acceptance and completion counts by offer type, excluding unanswered offers from the acceptance-rate denominator. These are descriptive choices only, not validated predictions.
 
 ## Logged gameplay pilot
 
@@ -52,12 +72,13 @@ python -m gameplay_ml.audit_demo_log results/gameplay_log.csv
 
 Two synthetic audit tests passed. The game and its logging are verified on the laptop. This pilot is a functional demonstration, not an effectiveness study.
 
-## Verification
 
-Run the six demo unit tests:
+## Expanded demo verification
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_demo.py" -v
+python -m unittest discover -s tests -p "test_demo*.py" -v
 ```
 
-All six passed in the Linux baseline environment, including the synthetic saved-model fixture, loss/win/reset/retry logic, persistent round records, and loopback HTTP checks. JavaScript syntax passed. A local headless browser smoke test was blocked by the missing Chromium executable in that environment. I played about 15 rounds with the initial Windows demo. The updated logger is verified using the uploaded 14-round pilot. The fixture tests are not gameplay research evidence.
+Nine tests passed in the manual Linux environment, including the original six and three expanded tests for first-day profile persistence, the return window, simulated reward completion/choice logic and logs. JavaScript syntax passed. Both frozen models were rebuilt from training rows only (2,795 retention players and 176,375 quickplay attempts), and the local HTTP smoke test returned real predictions from both models. No new research metrics were computed. A visual browser check of this updated version on my Windows laptop is still needed.
+
+For the Windows check: play until the extra-moves offer, accept and claim it, then on another offer decline; win at least one round and try the bonus points offer. Confirm the dashboard changes and inspect the two CSVs after stopping the server. We do not need screenshots after each round. The previous logged pilot was from the earlier game without these offers, so it remains separate.
